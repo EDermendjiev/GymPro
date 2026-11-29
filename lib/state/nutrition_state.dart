@@ -1840,7 +1840,7 @@ mixin NutritionState on FitCore, ToolsState, StatsState {
     nutritionDay = _dayKey(DateTime.now());
     _nutritionSetOn = nutritionDay;
     FoodLibrary.load().then((_) => notifyListeners());
-    pushRoute('nutrition');
+    _setRoute('nutrition', reset: true); // coach-seam
   }
 
   Set<String> suppFocus = {};

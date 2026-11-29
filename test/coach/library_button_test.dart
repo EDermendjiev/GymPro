@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The exercise library button on Progress, while Nutrition holds the library's tab.
 import 'package:flutter/widgets.dart';
+import 'package:gymmane/app/desktop.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymmane/app/gymmane_app.dart';
 import 'package:gymmane/coach/coach.dart';
@@ -12,8 +13,14 @@ import 'package:gymmane/services/local_store.dart';
 import 'package:gymmane/state/fit_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The library button: the barbell button labelled Exercises in Progress's header.
+/// The library's way in on a phone: the row under Progress's title.
 Finder get _button => find.descendant(
+      of: find.byType(CoachLibraryRow),
+      matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == t.exercises),
+    );
+
+/// The library's way in on a wide screen: the barbell button in Progress's header.
+Finder get _wideButton => find.descendant(
       of: find.byType(CoachLibraryButton),
       matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == t.exercises),
     );
@@ -62,6 +69,7 @@ void main() {
     expect(find.byType(ProgressScreen), findsOneWidget);
     expect(tester.takeException(), isNull); // no overflow at 360 points
     expect(_button, findsOneWidget);
+    expect(_wideButton, findsNothing); // the header row is upstream's, so the title keeps its room
     await tester.tap(_button);
     await _settle(tester);
     expect(find.byType(ExercisesScreen), findsOneWidget);
@@ -80,6 +88,25 @@ void main() {
     await tester.tap(find.byType(CoachLibraryBack));
     await _settle(tester);
     expect(fit.route, 'progress');
+    await _unpump(tester);
+  });
+
+  testWidgets('wide: the barbell button sits in the header and opens the library', (tester) async {
+    fit.setNutritionBeta(true);
+    fit.goProgress();
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    DesktopScope.forceWide = true;
+    addTearDown(() => DesktopScope.forceWide = false);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const GymManeApp());
+    await _settle(tester);
+    expect(_wideButton, findsOneWidget);
+    expect(_button, findsNothing);
+    await tester.tap(_wideButton);
+    await _settle(tester);
+    expect(fit.route, 'exercises');
+    expect(fit.routeDepth, 1);
     await _unpump(tester);
   });
 
@@ -102,6 +129,7 @@ void main() {
     await _pumpApp(tester);
     expect(find.byType(ProgressScreen), findsOneWidget);
     expect(_button, findsNothing);
+    expect(_wideButton, findsNothing);
     fit.goExercises();
     await _settle(tester);
     expect(find.byType(ExercisesScreen), findsOneWidget);

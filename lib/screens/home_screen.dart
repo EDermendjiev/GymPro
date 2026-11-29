@@ -279,7 +279,7 @@ class HomeScreen extends StatelessWidget {
             ), dim: 0),
       ],
       'nutrition': [
-            if (fit.nutritionBeta) ...[
+            if (fit.nutritionBeta && !coachNutritionIsTab()) ...[ // coach-seam
               HomeFolder(
                 title: _tc(t.nutrition),
                 detail: _nutritionDetail,

@@ -16,8 +16,8 @@ const _expectedFixed = <String, int>{
   'android/app/src/main/kotlin/com/gymmane/app/NfcBridge.kt': 2, // new tags use the fork's scheme, old tags still open
   'lib/app/gymmane_app.dart': 2, // app identity, import of the barrel for the name constant
   // import of the barrel, the sidebar shows the app name, the bar's fourth tab (routes, tap, item), the sidebar's
-  // main list (getter, its third entry), its small list, its Nutrition entry, a sideways slide only between tabs
-  'lib/app/app_shell.dart': 10,
+  // main list (getter, its third entry), its small list, a sideways slide only between tabs
+  'lib/app/app_shell.dart': 9,
   'lib/screens/about_screen.dart': 3, // credit line and fork link
   'lib/state/fit_core.dart': 2, // block of no-op coach methods, the bar shows on the Nutrition tab and not on the pushed library
   // import, part, mixin, loadFromStore, toJson, applyBackup, resetAllData, coachTick at load, back from the pushed library
@@ -33,16 +33,18 @@ const _expectedFixed = <String, int>{
   // startFocusWorkout, _defaultPicks, coachTick after a workout is saved, _beginSession shapes, _lighten asks first
   'lib/state/workout_state.dart': 11,
   'lib/screens/onboarding_screen.dart': 4, // import of the barrel, page count, the coach's pages, finish
-  'lib/screens/home_screen.dart': 12, // import of the barrel, block and week in the subtitle, "Why this plan", the coach's slot and the week ahead (phone and desktop), the sport day in the week strip (four), "Train anyway" opens the start sheet
+  'lib/screens/home_screen.dart': 13, // no Nutrition card while it is a tab, import of the barrel, block and week in the subtitle, "Why this plan", the coach's slot and the week ahead (phone and desktop), the sport day in the week strip (four), "Train anyway" opens the start sheet
+  'lib/widgets/home_cards_panel.dart': 3, // import of the barrel, no Nutrition card to order or preview while it is a tab
   'lib/services/home_widget_bridge.dart': 1, // a sport day is a done day on the widget's week
   'lib/screens/start_sheet.dart': 2, // import of the barrel, "Log a sport session"
   'lib/widgets/day_off_sheet.dart': 2, // import of the barrel, the sport session line
-  // import of the barrel, "Rest day" without a sport session (two), the day's sport sessions, the library button (two)
+  // import of the barrel, "Rest day" without a sport session (two), the day's sport sessions, the library button
+  // (wide header) and row (phone)
   'lib/screens/progress_screen.dart': 6,
   'lib/screens/exercises_screen.dart': 3, // import of the barrel, the back arrow when pushed, the title makes room for it
   'lib/screens/train_screen.dart': 2, // import of the barrel, quick-workout length chips
   'lib/screens/session_screen.dart': 4, // import of the barrel, the coach's requests taken in build, target line, soreness row
-  'lib/state/nutrition_state.dart': 2, // suggestedGoals asks first, switched off while open → Home
+  'lib/state/nutrition_state.dart': 3, // suggestedGoals asks first, switched off while open → Home, opens as the tab
   'lib/state/settings_state.dart': 1, // deloadWeek asks first
   'lib/state/stats_state.dart': 3, // this week's sets and each muscle's weekly target ask first, a sport day counts toward the weekly goal
   // import of the barrel, for its part nutrition/settings.dart; room for the bar on the tab; no back arrow on the tab

@@ -106,11 +106,11 @@ class ProgressScreen extends StatelessWidget {
                       style: AppTheme.f(30, weight: FontWeight.w800, color: gc.text, letterSpacing: -0.8, height: 1.1)),
                 ),
                 const SizedBox(width: 12),
-                const CoachLibraryButton(), // coach-seam
                 _headerActions(context, gc),
               ],
             ),
             const SizedBox(height: 20),
+            const CoachLibraryRow(), // coach-seam
             if (fit.sessions.isEmpty) ...[
               _setupCard(context, gc),
               const SizedBox(height: 12),

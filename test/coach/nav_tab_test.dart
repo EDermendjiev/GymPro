@@ -7,9 +7,11 @@ import 'package:gymmane/app/gymmane_app.dart';
 import 'package:gymmane/coach/coach.dart';
 import 'package:gymmane/l10n/l10n.dart';
 import 'package:gymmane/screens/exercises_screen.dart';
+import 'package:gymmane/screens/home_screen.dart';
 import 'package:gymmane/screens/nutrition_screen.dart';
 import 'package:gymmane/services/local_store.dart';
 import 'package:gymmane/state/fit_state.dart';
+import 'package:gymmane/widgets/home_folder.dart';
 import 'package:gymmane/widgets/svg_icon.dart';
 import 'package:gymmane/widgets/ui_kit.dart' show RoundBtn, ScreenHeader, sentenceCase, titleCase;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,6 +53,9 @@ final Finder _backArrow = find.descendant(
   matching: find.byWidgetPredicate((w) => w is RoundBtn && identical(w.icon, Ic.chevronLeft)),
 );
 
+/// Home's Nutrition card.
+final Finder _nutritionFolder = find.byWidgetPredicate((w) => w is HomeFolder && w.onTap == fit.goNutrition);
+
 /// The sidebar's entry named [label].
 Finder _side(String label) => find.descendant(
       of: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Sidebar'),
@@ -82,19 +87,31 @@ void main() {
       fit.goProgress();
       fit.goPreferences();
       expect(fit.routeDepth, 1);
-      fit.coachGoNutritionTab();
+      fit.goNutrition();
       expect(fit.route, 'nutrition');
       expect(fit.routeDepth, 0);
       expect(fit.showNav, isTrue);
     });
 
-    test('Nutrition opened from elsewhere keeps the stack and hides the bar, as upstream', () {
+    test('every way in opens Nutrition as the tab: the supplements link, the widget, a share', () {
       fit.setNutritionBeta(true);
+      fit.goProgress();
+      fit.goPreferences();
+      fit.openSupplements(const ['x']);
+      expect(fit.route, 'nutrition');
+      expect(fit.routeDepth, 0);
+      expect(fit.showNav, isTrue);
       fit.goHome();
       fit.goNutrition();
-      expect(fit.route, 'nutrition');
-      expect(fit.routeDepth, 1);
-      expect(fit.showNav, isFalse);
+      expect(fit.routeDepth, 0);
+      expect(fit.handleBack(), isTrue);
+      expect(fit.route, 'home');
+    });
+
+    test('Nutrition off: nothing opens it', () {
+      fit.setNutritionBeta(false);
+      fit.goNutrition();
+      expect(fit.route, 'home');
     });
   });
 
@@ -161,7 +178,7 @@ void main() {
     testWidgets('opened as the tab: no back arrow; back goes Home', (tester) async {
       fit.setNutritionBeta(true);
       await _pumpApp(tester);
-      fit.coachGoNutritionTab();
+      fit.goNutrition();
       await _settle(tester);
       expect(find.byType(NutritionScreen), findsOneWidget);
       expect(_backArrow, findsNothing);
@@ -170,22 +187,19 @@ void main() {
       await _unpump(tester);
     });
 
-    testWidgets('opened from Home: the back arrow is there and returns Home', (tester) async {
+    testWidgets('Home has no Nutrition card while Nutrition is a tab', (tester) async {
       fit.setNutritionBeta(true);
+      fit.setHomeOrder(['folders', 'nutrition', 'weekdays', 'steps', 'week', 'routines', 'activity', 'recommended', 'recovery']);
       await _pumpApp(tester);
-      fit.goHome();
-      fit.goNutrition();
-      await _settle(tester);
-      expect(_backArrow, findsOneWidget);
-      await tester.tap(_backArrow);
-      await _settle(tester);
-      expect(fit.route, 'home');
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(HomeFolder), findsWidgets); // the other folders are there
+      expect(_nutritionFolder, findsNothing);
       await _unpump(tester);
     });
 
     test('switched off while open → Home', () {
       fit.setNutritionBeta(true);
-      fit.coachGoNutritionTab();
+      fit.goNutrition();
       fit.setNutritionBeta(false);
       expect(fit.route, 'home');
       fit.setNutritionBeta(true);

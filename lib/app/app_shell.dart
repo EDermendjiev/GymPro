@@ -1344,7 +1344,8 @@ class _Sidebar extends StatelessWidget {
         fit.goHome();
         fit.goTools();
       case 'nutrition':
-        fit.coachGoNutritionTab(); // coach-seam
+        fit.goHome();
+        fit.goNutrition();
       case 'recovery':
         fit.goHome();
         fit.goRecovery();
