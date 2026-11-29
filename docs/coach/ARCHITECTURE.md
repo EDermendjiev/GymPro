@@ -111,6 +111,8 @@ lib/coach/
   adapters/block_input_adapter.dart  app state -> BlockInput (profile, place, logs, weight step)
   adapters/planner_input_adapter.dart  app state -> PlannerProfile (answers, body data, place's tags, logs)
   adapters/plan_writer.dart   BlockPlan -> Routine + weeklyPlan
+  adapters/review_brief_adapter.dart  app state -> WeeklyReviewBrief (the AI weekly review's week)
+  review/                     the AI weekly review, pure Dart: brief, prompt, reply parser, suggestion checks, store
   data/coach_meta.dart        generated: coaching attributes per GymMane exercise id
   policy/autonomy.dart        which proposals apply silently / with undo / on request
   ui/                         onboarding pages, why-sheet, proposal card, settings section
@@ -762,6 +764,24 @@ names come from the planner's templates as well as the generator's.
   when steps are tracked, and "Easy cardio" on the rest days that have it) and
   the cardio days on the plan preview's week strip.
 
+## AI weekly review (`review` module)
+
+The user has an AI of their choice look over a week. The app builds the prompt,
+the user pastes it into the AI and pastes the reply back; nothing leaves the
+phone otherwise.
+
+| Step | Where |
+|---|---|
+| The week | `coachReviewWeek`: the last full week by the app's `weekStartDay`, or the week ending today on its last day; "Last 7 days" is the switch |
+| The brief | `adapters/review_brief_adapter.dart` → `review/review_brief.dart`: every workout with every set, every food entry by day (days with nothing logged included), water, supplements, fasts, logged and weekly sports, weigh-ins and the 4-week trend, the coach profile, block and targets (training and rest day), this week's and last week's totals with sets per muscle against the block's targets, the exercises the user can do at their gyms |
+| The prompt | `review/review_prompt.dart`: plain English text, one line per set and per food entry, the rules (the four kinds, the allowed exercise ids and muscle names, the engine's step limits, no weight or rep targets, at most 5 suggestions) and the strict JSON reply format with a valid example. No clock: the same week gives the same prompt |
+| The reply | `review/review_reply.dart`: the JSON object found in a fenced block or bare text; a cut-off object is `truncated`, anything else unreadable `malformed`, and the sheet offers "Copy fix" (a sentence asking for the JSON only) |
+| The checks | `review/review_suggestions.dart`: a swap needs an exercise of the block and one the user can do; a volume change a tracked muscle, at most `VOLUME.plateauAddSets` sets and a result within `VOLUME.minEffective`–`VOLUME.ceiling`; a calorie change the coach setting the goals, at most the largest `NUTRITION.adjust` step and no lower than resting needs × 1.1 and the macro minimums (`CoachFacade.kcalFloor`); a deload none running or coming next week. Plan coaching off rejects swaps, volume and deloads. Each accepted suggestion is a proposal record of an existing kind (`exercise_swap`, `volume_change`, `calorie_adjust`, `standard_deload`, `targeted_deload`) that passes `CoachFacade.validProposal`, expiring at the end of the coming week; the others are kept as text with the reason ("Not applied: …") |
+| Saving | `coachSaveReview`: the accepted proposals go through `_coachAddProposals` (duplicates and recently dismissed ones skipped as for the coach's own) and wait on Home with Apply / Not now; the review is stored under `coach.weeklyReviews` (see [Persisted state](#persisted-state)), one per week, saving again replaces it after a confirm |
+| The UI | `ui/weekly_review_sheet.dart` (Ask: week, privacy note, Copy prompt, Share as a file, past reviews; Paste: reply, review, Save; a past review opens read-only with its proposals' states), `ui/weekly_review_card.dart` (the Progress card; the Home card on the week's last day until reviewed or put aside, `coach.review.reviewCardDismissed`) |
+
+With the module off there is no card, no Home card and no prompt.
+
 ## Muscle and equipment mapping
 
 The packages use 16 muscles and their own equipment names. GymMane uses 14
@@ -880,6 +900,9 @@ change decides which. `lib/coach/policy/autonomy.dart` holds this policy.
 The setting "Ask me before any change" in Settings › Coach moves the middle
 tier to "ask first".
 
+Proposals made from an AI weekly review (`source: "weekly_review"`) always ask,
+whatever their kind's tier: `_coachAddProposals` never applies them by itself.
+
 ## Translations
 
 GymPro launches in English only. Every string the coach adds (the keys starting
@@ -912,9 +935,10 @@ German and Japanese.
 | `coach_testkit` | `packages/coach_testkit` | done (dev only) |
 | `coach_planner` | `packages/coach_planner` | done: profile, budget (with the fatigue carry), split catalog, week estimate with supersets, scoring, `decidePlan` (with a kept split), `blockDesignFor` (the generator follows it), goal extras (steps, cardio days); the app uses it for smart-plan profiles |
 | Adapter layer | `lib/coach/` | done: muscle, equipment, history, exposure, category, catalog, block-input, planner-input and plan-writer adapters, persisted model, review and check-in adapters, the autonomy policy, progression, plan, recovery and nutrition entry points of `CoachFacade` |
-| `CoachState` mixin | `lib/state/coach_state.dart` | module switches and persistence; progression module (Phase 3); plan module (Phase 4); recovery module (Phase 5); nutrition goals, phase and weigh-in review (Phase 6) |
+| `CoachState` mixin | `lib/state/coach_state.dart` | module switches and persistence; progression module (Phase 3); plan module (Phase 4); recovery module (Phase 5); nutrition goals, phase and weigh-in review (Phase 6); training/rest-day goals and the AI weekly review (v1.4.0) |
 
 | Release hardening | `test/coach/` | upstream v2.3.0 merged; an upstream backup restores with the coach off (`upgrade_test.dart`); timings on a three-year history (`performance_test.dart`, numbers in [BASELINE.md](BASELINE.md)); English-only strings (`translations_test.dart`) |
+| v1.4.0 | `lib/coach/`, seams | done: Nutrition tab in the bar while the Beta toggle is on, the exercise library from Progress, training-day and rest-day carbs (N-CHO-02), the Today widget opens today's workout, identity left-overs, the AI weekly review |
 | Smart planner | `packages/coach_planner`, `lib/coach/` | done, released in gympro-v1.2.0 (decisions, the planner package, the generator follows the design, supersets, the app uses it for profiles built from the answers, the plan questions and preview in onboarding and Settings, goal extras: steps, cardio and fatigue into the next block) |
 
 Besides the modules there are the attribution credit in the About screen and
