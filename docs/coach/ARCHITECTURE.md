@@ -142,6 +142,7 @@ such as `daysBetween`. Package symbols must therefore never be visible inside
 | `plan` | `progression` | A generated block appears as routines in a "Coach" group with a weekly schedule; quick workouts target lagging muscles. |
 | `recovery` | `plan` | Weekly review runs from logged data; deloads, swaps and volume changes arrive as proposals. Calendar deloads are superseded. |
 | `nutrition` | nothing | Suggested calorie and macro goals come from the coach; weigh-in trend proposes adjustments. Manually set goals always win. |
+| `review` | nothing | The AI weekly review: copy a prompt with the week's data to an AI of the user's choice, paste its reply back, save it; its suggestions arrive as proposals that always ask. With no stored on/off it is on while any other module is on (so existing coach users get it and all-off stays upstream); a stored on/off wins. |
 
 Switches live in `coach.on` inside the persisted state. An absent `coach` key
 means all switches are off. That is the state of every existing GymMane
@@ -233,7 +234,7 @@ All coach data is stored under one key, `coach`, in the existing state blob.
 | Key | Holds |
 |---|---|
 | `v` | Version of this shape |
-| `on` | The four module switches |
+| `on` | The module switches. `review` is written only once the user has switched it; absent, it follows the other modules |
 | `profile` | The user's coaching profile: goal, training status, training days, session length, priority, lifestyle. A `smartPlan` profile also holds the plan-design answers (style, session preference, years of training, up to two focus muscles, strength lifts, known one-rep maxes, cardio sessions a week); its plan comes from the planner. Those keys are written only when set, so a profile from before the planner reads and writes back unchanged, and an older build keeps them through `extra`. A value that can't be read falls back to its default |
 | `sports`, `injuries`, `disliked` | Lists the block generator takes into account |
 | `sportLogs` | Sport sessions logged for one day, outside the weekly sports. Read entry by entry: one that cannot be read is dropped |

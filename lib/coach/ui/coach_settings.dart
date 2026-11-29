@@ -29,7 +29,7 @@ List<(String, IconData)> coachSettingsSearchRows() => [
       (t.coachAskFirst, PhosphorIconsRegular.handPalm),
     ];
 
-/// The four module switches. A switch whose prerequisite is off is shown dimmed and does nothing when tapped;
+/// The module switches. A switch whose prerequisite is off is shown dimmed and does nothing when tapped;
 /// switching a prerequisite off switches off what needs it.
 class CoachSettings extends StatelessWidget {
   const CoachSettings({super.key, this.row});
@@ -103,6 +103,7 @@ String _label(CoachModule m) => switch (m) {
       CoachModule.plan => t.coachPlan,
       CoachModule.recovery => t.coachRecovery,
       CoachModule.nutrition => t.coachNutrition,
+      CoachModule.review => t.coachReview,
     };
 
 String _hint(CoachModule m) => switch (m) {
@@ -110,6 +111,7 @@ String _hint(CoachModule m) => switch (m) {
       CoachModule.plan => t.coachPlanHint,
       CoachModule.recovery => t.coachRecoveryHint,
       CoachModule.nutrition => t.coachNutritionHint,
+      CoachModule.review => t.coachReviewHint,
     };
 
 IconData _icon(CoachModule m) => switch (m) {
@@ -117,6 +119,7 @@ IconData _icon(CoachModule m) => switch (m) {
       CoachModule.plan => PhosphorIconsRegular.calendarCheck,
       CoachModule.recovery => PhosphorIconsRegular.batteryCharging,
       CoachModule.nutrition => PhosphorIconsRegular.forkKnife,
+      CoachModule.review => PhosphorIconsRegular.notepad,
     };
 
 /// The settings screen's row style: a round icon, the label over its hint, and the control on the right.

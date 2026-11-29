@@ -17,7 +17,10 @@ enum CoachModule {
   progression,
   plan,
   recovery,
-  nutrition;
+  nutrition,
+
+  /// The AI weekly review. With no stored on/off it follows the other modules: on while any of them is on.
+  review;
 
   /// The module that must be on before this one can be, or null.
   CoachModule? get needs => switch (this) {
@@ -31,6 +34,7 @@ final class CoachData {
   CoachData._({
     required this.version,
     required Set<CoachModule> on,
+    required bool? reviewSet,
     required this.profile,
     required List<ck.UserSport> sports,
     required List<CoachSportLog> sportLogs,
@@ -44,7 +48,8 @@ final class CoachData {
     required Map<String, dynamic> nutrition,
     required Map<String, dynamic> onExtra,
     required Map<String, dynamic> extra,
-  })  : _on = Set.unmodifiable(on),
+  })  : _on = Set.unmodifiable(on.difference(const {CoachModule.review})),
+        _reviewSet = reviewSet,
         sports = List.unmodifiable(sports),
         sportLogs = List.unmodifiable(sportLogs),
         injuries = List.unmodifiable(injuries),
@@ -61,6 +66,7 @@ final class CoachData {
   factory CoachData.empty() => CoachData._(
         version: currentVersion,
         on: const {},
+        reviewSet: null,
         profile: null,
         sports: const [],
         sportLogs: const [],
@@ -105,6 +111,7 @@ final class CoachData {
         for (final m in CoachModule.values)
           if (onJson[m.name] == true) m,
       },
+      reviewSet: onJson[CoachModule.review.name] is bool ? onJson[CoachModule.review.name] as bool : null,
       profile: typed('profile', (v) => CoachProfile.fromJson(v as Map<String, dynamic>)),
       sports: typed('sports', (v) => [for (final x in v as List) ck.UserSport.fromJson(x as Map<String, dynamic>)]) ??
           const [],
@@ -191,8 +198,14 @@ final class CoachData {
   final Map<String, dynamic> _onExtra;
   final Map<String, dynamic> _extra;
 
-  /// Whether [m] is on. A module whose prerequisite is off counts as off, whatever was stored.
-  bool isOn(CoachModule m) => _on.contains(m) && (m.needs == null || isOn(m.needs!));
+  /// The review module's stored on/off, or null when none is stored.
+  final bool? _reviewSet;
+
+  /// Whether [m] is on. A module whose prerequisite is off counts as off, whatever was stored. The review module
+  /// with nothing stored is on while another module is.
+  bool isOn(CoachModule m) => m == CoachModule.review
+      ? _reviewSet ?? CoachModule.values.any((x) => x != CoachModule.review && isOn(x))
+      : _on.contains(m) && (m.needs == null || isOn(m.needs!));
 
   /// Whether [m] may be switched on now: its prerequisite, if any, is on.
   bool canSwitchOn(CoachModule m) => m.needs == null || isOn(m.needs!);
@@ -200,6 +213,7 @@ final class CoachData {
   /// True when there is nothing to store: no module on and no coach data at all.
   bool get isEmpty =>
       !CoachModule.values.any(isOn) &&
+      _reviewSet == null &&
       profile == null &&
       sports.isEmpty &&
       sportLogs.isEmpty &&
@@ -220,7 +234,8 @@ final class CoachData {
   /// every module that needs it, directly or through another.
   CoachData withModule(CoachModule m, bool on) {
     if (on && !canSwitchOn(m)) return this;
-    final next = {for (final x in CoachModule.values) if (isOn(x)) x};
+    if (m == CoachModule.review) return _copy(reviewSet: on);
+    final next = {for (final x in CoachModule.values) if (x != CoachModule.review && isOn(x)) x};
     if (on) {
       next.add(m);
     } else {
@@ -284,6 +299,7 @@ final class CoachData {
 
   CoachData _copy({
     Set<CoachModule>? on,
+    bool? reviewSet,
     CoachProfile? profile,
     List<ck.UserSport>? sports,
     List<CoachSportLog>? sportLogs,
@@ -300,6 +316,7 @@ final class CoachData {
       CoachData._(
         version: version,
         on: on ?? _on,
+        reviewSet: reviewSet ?? _reviewSet,
         profile: profile ?? this.profile,
         sports: sports ?? this.sports,
         sportLogs: sportLogs ?? this.sportLogs,
@@ -318,7 +335,9 @@ final class CoachData {
   Map<String, dynamic> toJson() => {
         'v': version,
         'on': {
-          for (final m in CoachModule.values) m.name: isOn(m),
+          for (final m in CoachModule.values)
+            if (m != CoachModule.review) m.name: isOn(m),
+          if (_reviewSet != null) CoachModule.review.name: _reviewSet,
           for (final e in _onExtra.entries) e.key: jsonCopy(e.value),
         },
         if (profile != null) 'profile': profile!.toJson(),

@@ -377,7 +377,7 @@ void main() {
 
     test('answering builds the plan and switches on progression and plan only', () {
       fit.coachApplyAnswers(CoachAnswers(goal: CoachGoal.strength, status: CoachStatus.intermediate, days: [1, 3, 5]));
-      expect([for (final m in CoachModule.values) fit.coach.isOn(m)], [true, true, false, false]);
+      expect([for (final m in CoachModule.values) fit.coach.isOn(m)], [true, true, false, false, true]);
       expect(fit.coach.block, isNotNull);
       expect(fit.coach.routineIds, isNotEmpty);
     });

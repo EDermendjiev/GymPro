@@ -33,7 +33,7 @@ void main() {
     fit.persistNow();
     fit.coach = CoachData.empty();
     fit.loadFromStore();
-    expect(_switches(), [true, false, false, false]);
+    expect(_switches(), [true, false, false, false, true]);
   });
 
   test('export, reset and import bring back the whole coach value', () {
@@ -52,7 +52,7 @@ void main() {
     final backup = jsonDecode(fit.exportJson()) as Map<String, dynamic>;
     backup.remove('coach');
     expect(fit.importJson(jsonEncode(backup)), isTrue);
-    expect(_switches(), [false, false, false, false]);
+    expect(_switches(), [false, false, false, false, false]);
     expect(fit.toJson().containsKey('coach'), isFalse);
   });
 
@@ -60,7 +60,7 @@ void main() {
     final backup = jsonDecode(fit.exportJson()) as Map<String, dynamic>;
     backup['coach'] = {'on': 'everything', 'block': 42};
     expect(fit.importJson(jsonEncode(backup)), isTrue);
-    expect(_switches(), [false, false, false, false]);
+    expect(_switches(), [false, false, false, false, false]);
     expect(fit.toJson()['coach']['block'], 42);
   });
 
@@ -68,9 +68,9 @@ void main() {
     for (final m in CoachModule.values) {
       fit.setCoachModule(m, true);
     }
-    expect(_switches(), [true, true, true, true]);
+    expect(_switches(), [true, true, true, true, true]);
     fit.setCoachModule(CoachModule.progression, false);
-    expect(_switches(), [false, false, false, true]);
+    expect(_switches(), [false, false, false, true, true]);
   });
 
   test('a switch change notifies and is saved', () {

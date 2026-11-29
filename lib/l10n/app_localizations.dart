@@ -14492,6 +14492,18 @@ abstract class AppLocalizations {
   /// **'Calorie and macro goals from your weigh-ins'**
   String get coachNutritionHint;
 
+  /// No description provided for @coachReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly review'**
+  String get coachReview;
+
+  /// No description provided for @coachReviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Have an AI of your choice look over your week'**
+  String get coachReviewHint;
+
   /// No description provided for @coachAuto.
   ///
   /// In en, this message translates to:

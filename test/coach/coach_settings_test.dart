@@ -34,7 +34,7 @@ void main() {
     fit.onboarded = true;
   });
 
-  testWidgets('shows the four switches with their hints, all off', (tester) async {
+  testWidgets('shows the five switches with their hints, all off', (tester) async {
     await _pump(tester);
     for (final text in [
       t.coachProgression,
@@ -45,34 +45,47 @@ void main() {
       t.coachRecoveryHint,
       t.coachNutrition,
       t.coachNutritionHint,
+      t.coachReview,
+      t.coachReviewHint,
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
-    expect(_switches(), [false, false, false, false]);
+    expect(_switches(), [false, false, false, false, false]);
   });
 
   testWidgets('toggling Plan while Progression is off does nothing', (tester) async {
     await _pump(tester);
     await _tap(tester, CoachModule.plan);
     await _tap(tester, CoachModule.recovery);
-    expect(_switches(), [false, false, false, false]);
+    expect(_switches(), [false, false, false, false, false]);
   });
 
   testWidgets('each switch turns its module on once the one it needs is on', (tester) async {
     await _pump(tester);
     for (final m in CoachModule.values) {
-      await _tap(tester, m);
+      if (m != CoachModule.review) await _tap(tester, m);
     }
-    expect(_switches(), [true, true, true, true]);
+    expect(_switches(), [true, true, true, true, true]); // the review follows the others while not switched itself
   });
 
   testWidgets('toggling Progression off flips Plan and Recovery off, and Nutrition stays', (tester) async {
     await _pump(tester);
     for (final m in CoachModule.values) {
-      await _tap(tester, m);
+      if (m != CoachModule.review) await _tap(tester, m);
     }
     await _tap(tester, CoachModule.progression);
-    expect(_switches(), [false, false, false, true]);
+    expect(_switches(), [false, false, false, true, true]);
+  });
+
+  testWidgets('the review switch: off is kept while the others are on, on while they are off', (tester) async {
+    await _pump(tester);
+    await _tap(tester, CoachModule.progression);
+    expect(fit.coach.isOn(CoachModule.review), isTrue);
+    await _tap(tester, CoachModule.review);
+    expect(fit.coach.isOn(CoachModule.review), isFalse);
+    await _tap(tester, CoachModule.progression);
+    await _tap(tester, CoachModule.review);
+    expect(_switches(), [false, false, false, false, true]);
   });
 
   testWidgets('a dependent switch looks disabled while the one it needs is off', (tester) async {

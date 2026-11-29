@@ -47,7 +47,7 @@ void main() {
     test('the typed parts are read', () {
       final c = CoachData.fromJson(_full());
       expect(c.version, 1);
-      expect([for (final m in CoachModule.values) c.isOn(m)], [true, true, true, false]);
+      expect([for (final m in CoachModule.values) c.isOn(m)], [true, true, true, false, true]);
       expect(c.profile!.goal, ck.Goal.leanGain);
       expect(c.profile!.status, ck.Status.intermediate);
       expect(c.profile!.days, [1, 2, 4, 5]);
@@ -156,19 +156,19 @@ void main() {
 
     test('turning progression off turns plan and recovery off, and leaves nutrition alone', () {
       final c = all().withModule(CoachModule.progression, false);
-      expect([for (final m in CoachModule.values) c.isOn(m)], [false, false, false, true]);
+      expect([for (final m in CoachModule.values) c.isOn(m)], [false, false, false, true, true]);
     });
 
     test('turning plan off turns recovery off', () {
       final c = all().withModule(CoachModule.plan, false);
-      expect([for (final m in CoachModule.values) c.isOn(m)], [true, false, false, true]);
+      expect([for (final m in CoachModule.values) c.isOn(m)], [true, false, false, true, true]);
     });
 
     test('a stored state that breaks the rule is read as if the rule held', () {
       final c = CoachData.fromJson({
         'on': {'progression': false, 'plan': true, 'recovery': true, 'nutrition': false},
       });
-      expect([for (final m in CoachModule.values) c.isOn(m)], [false, false, false, false]);
+      expect([for (final m in CoachModule.values) c.isOn(m)], [false, false, false, false, false]);
     });
 
     test('the switches are written as one bool per module', () {

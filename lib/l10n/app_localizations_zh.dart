@@ -7949,6 +7949,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coachNutritionHint => 'Calorie and macro goals from your weigh-ins';
 
   @override
+  String get coachReview => 'Weekly review';
+
+  @override
+  String get coachReviewHint => 'Have an AI of your choice look over your week';
+
+  @override
   String get coachAuto => 'Auto (coach)';
 
   @override

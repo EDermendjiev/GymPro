@@ -835,8 +835,8 @@ mixin CoachState
     _coachAfterSettingsChange();
   }
 
-  /// Whether sport sessions can be logged for a day: any coach module is on.
-  bool get coachLogsSports => CoachModule.values.any(coach.isOn);
+  /// Whether sport sessions can be logged for a day: any coach module but the weekly review is on.
+  bool get coachLogsSports => CoachModule.values.any((m) => m != CoachModule.review && coach.isOn(m));
 
   /// The sport sessions logged for [day]; none while no coach module is on.
   List<CoachSportLog> coachSportLogsOn(DateTime day) =>

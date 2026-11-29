@@ -85,7 +85,7 @@ void main() {
     await _tap(tester, find.text(titleCase(t.welcomeStart)));
 
     expect(fit.onboarded, isTrue);
-    expect([for (final m in CoachModule.values) fit.coach.isOn(m)], [true, true, false, false]);
+    expect([for (final m in CoachModule.values) fit.coach.isOn(m)], [true, true, false, false, true]);
     final p = fit.coach.profile!;
     expect((p.coachGoal, p.coachStatus, p.minutes), (CoachGoal.leanGain, CoachStatus.novice, 45));
     expect(p.days, [1, 3, 5]);

@@ -87,6 +87,7 @@ void main() {
   testWidgets('Settings › Coach has the "Ask me before any change" switch while the module is on', (tester) async {
     _recovery();
     await _pump(tester, const CoachSettings());
+    await tester.ensureVisible(find.byKey(const ValueKey('coach-ask-first'))); // below the weekly review's switch
     await tester.tap(find.byKey(const ValueKey('coach-ask-first')));
     await tester.pumpAndSettle();
     expect(fit.coachAskFirst, isTrue);

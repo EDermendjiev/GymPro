@@ -169,3 +169,5 @@ coachSportSessionWhich
 coachSportSessionSave
 coachSportSessionLogged
 coachDayTypeLine
+coachReview
+coachReviewHint
