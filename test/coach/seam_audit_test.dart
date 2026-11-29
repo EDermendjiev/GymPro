@@ -14,6 +14,9 @@ const _expectedFixed = <String, int>{
   'android/app/build.gradle.kts': 1, // app identity
   'android/app/src/main/AndroidManifest.xml': 2, // app identity, NFC tags with the fork's scheme
   'android/app/src/main/kotlin/com/gymmane/app/NfcBridge.kt': 2, // new tags use the fork's scheme, old tags still open
+  // the widget image's tap can carry a route (two signatures, the call, request code, intent)
+  'android/app/src/main/kotlin/com/gymmane/app/ThemedWidget.kt': 5,
+  'android/app/src/main/kotlin/com/gymmane/app/TodayWidgetProvider.kt': 1, // the Today widget opens today's workout
   'lib/app/gymmane_app.dart': 2, // app identity, import of the barrel for the name constant
   // import of the barrel, the sidebar shows the app name, the bar's fourth tab (routes, tap, item), the sidebar's
   // main list (getter, its third entry), its small list

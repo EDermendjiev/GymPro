@@ -14,13 +14,13 @@ import es.antonborri.home_widget.HomeWidgetProvider
 import java.util.Calendar
 import java.util.Locale
 
-fun RemoteViews.bindThemedImage(context: Context, widgetData: SharedPreferences, key: String, preview: Int) {
+fun RemoteViews.bindThemedImage(context: Context, widgetData: SharedPreferences, key: String, preview: Int, route: String? = null) { // coach-seam
     val day = widgetData.getString(key, null)?.let { BitmapFactory.decodeFile(it) }
     val night = widgetData.getString("${key}_night", null)?.let { BitmapFactory.decodeFile(it) } ?: day
-    bindThemedBitmaps(context, day, night, preview)
+    bindThemedBitmaps(context, day, night, preview, route) // coach-seam
 }
 
-fun RemoteViews.bindThemedBitmaps(context: Context, day: Bitmap?, night: Bitmap?, preview: Int) {
+fun RemoteViews.bindThemedBitmaps(context: Context, day: Bitmap?, night: Bitmap?, preview: Int, route: String? = null) { // coach-seam
     val shown = day ?: night
     if (shown == null) {
         setImageViewResource(R.id.widget_image, preview)
@@ -31,8 +31,8 @@ fun RemoteViews.bindThemedBitmaps(context: Context, day: Bitmap?, night: Bitmap?
     }
     val open = PendingIntent.getActivity(
         context,
-        0,
-        Intent(context, MainActivity::class.java),
+        route?.hashCode() ?: 0, // coach-seam
+        Intent(context, MainActivity::class.java).apply { if (route != null) putExtra(OPEN_EXTRA, route).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP) }, // coach-seam
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
     setOnClickPendingIntent(R.id.widget_image, open)
