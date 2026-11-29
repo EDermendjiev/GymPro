@@ -293,7 +293,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
       child: ListView(
         clipBehavior: Clip.none,
         cacheExtent: 600,
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+        padding: EdgeInsets.fromLTRB(20, 12, 20, fit.routeDepth == 0 ? 110 : 40), // coach-seam
         children: [
           for (final w in <Widget>[
             header,

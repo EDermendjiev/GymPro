@@ -15,9 +15,11 @@ const _expectedFixed = <String, int>{
   'android/app/src/main/AndroidManifest.xml': 2, // app identity, NFC tags with the fork's scheme
   'android/app/src/main/kotlin/com/gymmane/app/NfcBridge.kt': 2, // new tags use the fork's scheme, old tags still open
   'lib/app/gymmane_app.dart': 2, // app identity, import of the barrel for the name constant
-  'lib/app/app_shell.dart': 2, // import of the barrel, the sidebar shows the app name
+  // import of the barrel, the sidebar shows the app name, the bar's fourth tab (routes, tap, item), the sidebar's
+  // main list (getter, its third entry), its small list, its Nutrition entry, a sideways slide only between tabs
+  'lib/app/app_shell.dart': 10,
   'lib/screens/about_screen.dart': 3, // credit line and fork link
-  'lib/state/fit_core.dart': 1, // block of no-op coach methods
+  'lib/state/fit_core.dart': 2, // block of no-op coach methods, the bar shows on the Nutrition tab
   'lib/state/fit_state.dart': 8, // import, part, mixin, loadFromStore, toJson, applyBackup, resetAllData, coachTick at load
   'packages/sync/lib/sync.dart': 1, // coach merges atomically
   'lib/screens/settings_screen.dart': 5, // import, Coach category, its title, its group, its section
@@ -40,7 +42,7 @@ const _expectedFixed = <String, int>{
   'lib/state/nutrition_state.dart': 1, // suggestedGoals asks first
   'lib/state/settings_state.dart': 1, // deloadWeek asks first
   'lib/state/stats_state.dart': 3, // this week's sets and each muscle's weekly target ask first, a sport day counts toward the weekly goal
-  'lib/screens/nutrition_screen.dart': 1, // import of the barrel, for its part nutrition/settings.dart
+  'lib/screens/nutrition_screen.dart': 2, // import of the barrel, for its part nutrition/settings.dart; room for the bar on the tab
   'lib/screens/nutrition/settings.dart': 1, // the coach's card in the goals sheet
 };
 

@@ -623,7 +623,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver, Single
       _collapse.value = 0;
       final from = _NavBarState._routes.indexOf(_lastRoute);
       final to = _NavBarState._routes.indexOf(route);
-      _sideways = from >= 0 && to >= 0;
+      _sideways = from >= 0 && to >= 0 && fit.routeDepth == 0 && _lastDepth == 0; // coach-seam
       _forward = _sideways ? to > from : fit.routeDepth >= _lastDepth;
       _lastRoute = route;
       _lastDepth = fit.routeDepth;
@@ -934,7 +934,7 @@ class _NavBarState extends State<_NavBar> {
   static const height = 68.0;
   static const _iw = 58.0;
   static const _fabW = 48.0;
-  static const _routes = ['home', 'progress', 'exercises', 'settings'];
+  static List<String> get _routes => ['home', 'progress', coachSlotTab().route, 'settings']; // coach-seam
 
   double? _dragX;
   int? _hover;
@@ -955,7 +955,7 @@ class _NavBarState extends State<_NavBar> {
         _ => 3 * _iw + 4 * _gap + _fabW,
       };
 
-  void _go(int i) => [fit.goHome, fit.goProgress, fit.goExercises, fit.goSettings][i]();
+  void _go(int i) => [fit.goHome, fit.goProgress, coachSlotTab().go, fit.goSettings][i](); // coach-seam
 
   int _nearest(double x) {
     var best = 0;
@@ -1057,8 +1057,7 @@ class _NavBarState extends State<_NavBar> {
                       _item(context, 1, PhosphorIconsRegular.chartLineUp, PhosphorIconsFill.chartLineUp, t.progress,
                           fit.goProgress),
                       _fab(context),
-                      _item(context, 2, PhosphorIconsRegular.barbell, PhosphorIconsFill.barbell, t.exercises,
-                          fit.goExercises),
+                      _item(context, 2, coachSlotTab().icon, coachSlotTab().iconFill, coachSlotTab().label, coachSlotTab().go), // coach-seam
                       _item(context, 3, PhosphorIconsRegular.userCircle, PhosphorIconsFill.userCircle, t.profile.toUpperCase(),
                           fit.goSettings),
                     ],
@@ -1305,10 +1304,10 @@ class _SoftCopy extends CustomPainter {
 class _Sidebar extends StatelessWidget {
   const _Sidebar();
 
-  static const _main = [
+  static List<(String, IconData, IconData)> get _main => [ // coach-seam
     ('home', PhosphorIconsRegular.house, PhosphorIconsFill.house),
     ('progress', PhosphorIconsRegular.chartLineUp, PhosphorIconsFill.chartLineUp),
-    ('exercises', PhosphorIconsRegular.barbell, PhosphorIconsFill.barbell),
+    (coachSlotTab().route, coachSlotTab().icon, coachSlotTab().iconFill), // coach-seam
     ('settings', PhosphorIconsRegular.userCircle, PhosphorIconsFill.userCircle),
   ];
 
@@ -1345,8 +1344,7 @@ class _Sidebar extends StatelessWidget {
         fit.goHome();
         fit.goTools();
       case 'nutrition':
-        fit.goHome();
-        fit.goNutrition();
+        fit.coachGoNutritionTab(); // coach-seam
       case 'recovery':
         fit.goHome();
         fit.goRecovery();
@@ -1416,7 +1414,7 @@ class _Sidebar extends StatelessWidget {
           ('routines', PhosphorIconsRegular.listChecks, PhosphorIconsFill.listChecks),
           ('notes', PhosphorIconsRegular.notebook, PhosphorIconsFill.notebook),
           ('tools', PhosphorIconsRegular.calculator, PhosphorIconsFill.calculator),
-          if (fit.nutritionBeta) ('nutrition', PhosphorIconsRegular.forkKnife, PhosphorIconsFill.forkKnife),
+          if (fit.nutritionBeta) ('exercises', PhosphorIconsRegular.barbell, PhosphorIconsFill.barbell), // coach-seam
           if (fit.recoveryOn) ('recovery', PhosphorIconsRegular.thermometerSimple, PhosphorIconsFill.thermometerSimple),
         ]) ...[
           _SideItem(
