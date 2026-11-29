@@ -616,6 +616,36 @@ abstract final class CoachFacade {
   static String proposalKey(String kind, Object? payload) => cr.proposalKey(kind, payload);
 
   /// Whether [payload] is a valid payload for a proposal of [kind].
+  /// The weekly review's limits for an AI suggestion: weekly sets one change may add or remove for a muscle, the
+  /// weekly set bounds, and the largest daily calorie change.
+  static ({int setsStep, double minSets, double maxSets, int kcalStep}) get reviewLimits => (
+        setsStep: ck.VOLUME.plateauAddSets.round(),
+        minSets: ck.VOLUME.minEffective,
+        maxSets: ck.VOLUME.ceiling,
+        kcalStep: [...ck.NUTRITION.adjust.under3000, ...ck.NUTRITION.adjust.over3000].reduce((a, b) => a > b ? a : b),
+      );
+
+  /// The share of sets a deload suggested by the weekly review takes away: whole week, and targeted.
+  static ({double standard, double targeted}) get reviewDeloadCut =>
+      (standard: ck.DELOAD.setCutDefault, targeted: ck.TARGETED_DELOAD.reduceSetsPct);
+
+  /// The muscle names that have weekly set targets.
+  static List<String> get trackedMuscles => [for (final m in ck.TRACKED_MUSCLES) m.wire];
+
+  /// The lowest daily calories the coach accepts for the targets [nutritionTargets] gives (the same inputs):
+  /// resting needs × 1.1, and no less than the protein, fat and carb minimums add up to.
+  static int kcalFloor({
+    required double bodyweightKg,
+    required String sex,
+    required double activity,
+    required CoachData coach,
+  }) {
+    final (t, _) = _nutrition(bodyweightKg: bodyweightKg, sex: sex, activity: activity, coach: coach);
+    final rest = (t.bmr * ck.NUTRITION.safety.minKcalVsBmr).ceil();
+    final macros = (t.proteinG * 4 + t.fatMinG * 9 + t.carbsMinG * 4).ceil();
+    return rest > macros ? rest : macros;
+  }
+
   static bool validProposal(CoachProposalKind kind, Map<String, dynamic> payload) {
     try {
       cr.ProposalPayload.parse(ck.ProposalKind.fromWire(kind.wire), payload);
