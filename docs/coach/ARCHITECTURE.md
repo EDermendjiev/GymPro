@@ -242,7 +242,8 @@ All coach data is stored under one key, `coach`, in the existing state blob.
 | `block` | The current generated block, as written by `BlockPlan.toJson()` |
 | `routineIds` | The GymMane routine each block session was written to |
 | `proposals` | Proposals with their state and the data needed to undo them |
-| `review` | Bookkeeping for the weekly and weigh-in reviews (`checks`: each week's recovery "yes" count, the last 12 weeks), the "Ask me before any change" switch, accumulated target adjustments |
+| `weeklyReviews` | Saved AI weekly reviews, one per week (oldest first, the last 26 kept): week, saved day, summary, the three lists, the ids of the proposals the review added and the suggestions not applied with the reason. Its proposals carry `source: "weekly_review"` and always ask |
+| `review` | Bookkeeping for the weekly and weigh-in reviews (`checks`: each week's recovery "yes" count, the last 12 weeks), the "Ask me before any change" switch, accumulated target adjustments, the week whose review card was put aside (`reviewCardDismissed`) |
 | `nutrition` | The picked nutrition phase and the weigh-in review's adjustments (see [Weigh-in review](#weigh-in-review)) |
 
 Rules for this key:

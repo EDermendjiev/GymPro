@@ -141,4 +141,152 @@ void main() {
       expect(c.isOn(CoachModule.review), isTrue);
     });
   });
+
+  group('week', () {
+    test('Monday weeks: on Sunday the week ending today, midweek the week before', () {
+      fit.coachClock = () => DateTime(2026, 11, 22, 9);
+      expect(fit.coachReviewWeek(), (from: DateTime(2026, 11, 16), to: DateTime(2026, 11, 22)));
+      fit.coachClock = () => DateTime(2026, 11, 18, 9);
+      expect(fit.coachReviewWeek(), (from: DateTime(2026, 11, 9), to: DateTime(2026, 11, 15)));
+      fit.coachClock = () => DateTime(2026, 11, 16, 9);
+      expect(fit.coachReviewWeek(), (from: DateTime(2026, 11, 9), to: DateTime(2026, 11, 15)));
+    });
+
+    test('Sunday weeks and the last 7 days', () {
+      fit.setWeekStart(DateTime.sunday);
+      fit.coachClock = () => DateTime(2026, 11, 21, 9); // a Saturday, the week's last day
+      expect(fit.coachReviewWeek(), (from: DateTime(2026, 11, 15), to: DateTime(2026, 11, 21)));
+      fit.coachClock = () => DateTime(2026, 11, 22, 9);
+      expect(fit.coachReviewWeek(), (from: DateTime(2026, 11, 15), to: DateTime(2026, 11, 21)));
+      expect(fit.coachReviewWeek(last7: true), (from: DateTime(2026, 11, 16), to: DateTime(2026, 11, 22)));
+    });
+  });
+
+  group('save', () {
+    /// A swap of the first exercise of the plan for one the plan does not hold.
+    Map<String, dynamic> swap() {
+      final plan = CoachFacade.blockExerciseIds(fit.coach, fit.coachClock());
+      final from = plan.first;
+      final to = fit.allExercises.firstWhere((e) => !plan.contains(e.id) && fit.fitsHere(e)).id;
+      return {'kind': 'exercise_swap', 'from': from, 'to': to, 'reason': 'Shoulder'};
+    }
+
+    CoachReviewReply reply(List<Map<String, dynamic>> suggestions) =>
+        CoachReviewReply(summary: 'Good week.', wentWell: const ['Two sessions'], suggestions: suggestions);
+
+    test('an accepted swap waits for the user, and applying it changes the plan', () {
+      _week();
+      final s = swap();
+      expect(coachTierFor(CoachProposalKind.exerciseSwap), CoachAutonomyTier.applyWithUndo); // normally by itself
+      fit.coachSaveReview(reply([
+        s,
+        {'kind': 'volume_change', 'muscle': 'neck', 'setsDelta': 1, 'reason': 'x'},
+      ]));
+      final review = fit.coachReviews.single;
+      expect(review.weekStart, '2026-11-16');
+      expect(review.weekEnd, '2026-11-22');
+      expect(review.summary, 'Good week.');
+      expect(review.wentWell, ['Two sessions']);
+      expect(review.proposalIds, hasLength(1));
+      expect(review.rejected.single.why, contains('not a muscle the coach tracks'));
+      final p = fit.coachProposals.firstWhere((p) => p.id == review.proposalIds.single);
+      expect(p.state, CoachProposalState.pending);
+      expect(p.record['source'], coachWeeklyReviewSource);
+      expect(p.kind, CoachProposalKind.exerciseSwap);
+      expect(fit.coachCardProposals.map((x) => x.id), contains(p.id)); // on Home like the coach's own
+      expect(CoachFacade.blockExerciseIds(fit.coach, fit.coachClock()), contains(s['from']));
+      expect(fit.applyCoachProposal(p.id), isTrue);
+      final plan = CoachFacade.blockExerciseIds(fit.coach, fit.coachClock());
+      expect(plan, contains(s['to']));
+      expect(plan, isNot(contains(s['from'])));
+    });
+
+    test('saving again for the same week replaces the review', () {
+      _week();
+      fit.coachSaveReview(reply(const []));
+      expect(fit.coachHasReview(), isTrue);
+      fit.coachSaveReview(const CoachReviewReply(summary: 'Second look.'));
+      expect(fit.coachReviews.single.summary, 'Second look.');
+      fit.coachSaveReview(const CoachReviewReply(summary: 'Seven days.'), last7: true);
+      expect(fit.coachReviews, hasLength(1)); // on a Sunday the last 7 days are the week
+    });
+
+    test('only the last weeks are kept, newest first', () {
+      _week();
+      for (var i = 0; i < coachReviewsKept + 2; i++) {
+        fit.coachClock = () => DateTime(2026, 11, 22 + 7 * i, 9);
+        fit.coachSaveReview(CoachReviewReply(summary: 'w$i'));
+      }
+      expect(fit.coachReviews, hasLength(coachReviewsKept));
+      expect(fit.coachReviews.first.summary, 'w${coachReviewsKept + 1}');
+    });
+
+    test('the card is due on the last day of the week, gone after a save or Not now, and off with the module', () {
+      _week();
+      expect(fit.coachReviewDue, isTrue);
+      fit.coachDismissReviewCard();
+      expect(fit.coachReviewDue, isFalse);
+      fit.coachClock = () => DateTime(2026, 11, 29, 9);
+      expect(fit.coachReviewDue, isTrue); // a new week
+      fit.coachSaveReview(reply(const []));
+      expect(fit.coachReviewDue, isFalse);
+      fit.coachClock = () => DateTime(2026, 12, 2, 9);
+      expect(fit.coachReviewDue, isFalse); // midweek
+      fit.coachClock = () => DateTime(2026, 12, 6, 9);
+      expect(fit.coachReviewDue, isTrue);
+      fit.setCoachModule(CoachModule.review, false);
+      expect(fit.coachReviewDue, isFalse);
+      expect(fit.coachReviews, isEmpty);
+    });
+
+    test('backup round trip keeps the reviews; reset clears them', () {
+      _week();
+      fit.coachSaveReview(reply([swap()]));
+      final again = CoachData.fromJson(fit.coach.toJson());
+      expect(again.weeklyReviews, fit.coach.weeklyReviews);
+      expect(again.weeklyReviews.single['proposalIds'], hasLength(1));
+      fit.resetAllData();
+      expect(fit.coach.weeklyReviews, isEmpty);
+    });
+
+    test('the prompt is built for the review week', () {
+      _week();
+      expect(fit.coachReviewPrompt(), contains('2026-11-16 to 2026-11-22'));
+      fit.coachClock = () => DateTime(2026, 11, 25, 9);
+      expect(fit.coachReviewPrompt(), contains('2026-11-16 to 2026-11-22'));
+      expect(fit.coachReviewPrompt(last7: true), contains('2026-11-19 to 2026-11-25'));
+    });
+
+    test('the context: nutrition off rejects calories, a pending deload blocks another', () {
+      _week();
+      final checked = fit.coachCheckReview(reply(const [
+        {'kind': 'calorie_adjust', 'toKcal': 2500, 'reason': 'x'},
+        {'kind': 'deload', 'muscles': null, 'reason': 'y'},
+      ]));
+      expect((checked[0] as CoachRejectedSuggestion).why, 'nutrition coaching is off');
+      expect(checked[1], isA<CoachAcceptedSuggestion>());
+      fit.coachSaveReview(reply(const [
+        {'kind': 'deload', 'muscles': null, 'reason': 'y'},
+      ]));
+      final again = fit.coachCheckReview(reply(const [
+        {'kind': 'deload', 'muscles': ['chest'], 'reason': 'z'},
+      ]));
+      expect((again.single as CoachRejectedSuggestion).why, contains('already running or planned'));
+    });
+
+    test('with the nutrition module on, the calories and the floor come from the coach', () {
+      _week();
+      fit.setCoachModule(CoachModule.nutrition, true);
+      final kcal = fit.coachNutritionTargets!.kcal;
+      final ok = fit.coachCheckReview(reply([
+        {'kind': 'calorie_adjust', 'toKcal': kcal + 150, 'reason': 'x'},
+      ])).single;
+      expect(ok, isA<CoachAcceptedSuggestion>());
+      expect(((ok as CoachAcceptedSuggestion).proposal['payload'] as Map)['fromKcal'], kcal);
+      final floor = CoachFacade.kcalFloor(
+          bodyweightKg: fit.nutritionWeightKg, sex: fit.profile.sex, activity: fit.profile.activity, coach: fit.coach);
+      expect(floor, greaterThan(1000));
+      expect(floor, lessThan(kcal));
+    });
+  });
 }

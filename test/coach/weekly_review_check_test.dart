@@ -46,7 +46,7 @@ void main() {
     expect(p['kind'], 'exercise_swap');
     expect(p['title'], 'Swap Bench press for Incline dumbbell press');
     expect(p['rationale'], 'Shoulder');
-    expect(p['source'], weeklyReviewSource);
+    expect(p['source'], coachWeeklyReviewSource);
     expect(p['expiresOn'], '2026-11-29');
     expect(p['payload'], {
       'plannedExerciseIds': ['bench_press'],

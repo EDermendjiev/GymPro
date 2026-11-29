@@ -6,7 +6,7 @@ import '../facade.dart';
 import '../model/coach_recovery.dart';
 
 /// Where proposals made from a weekly review come from (the record's `source`).
-const weeklyReviewSource = 'weekly_review';
+const coachWeeklyReviewSource = 'weekly_review';
 
 /// What the checks need to know about the user's plan and targets.
 final class ReviewContext {
@@ -88,7 +88,7 @@ CheckedSuggestion _check(Map<String, dynamic> s, ReviewContext c) {
       'rationale': reason,
       'payload': payload,
       'expiresOn': c.expiresOn,
-      'source': weeklyReviewSource,
+      'source': coachWeeklyReviewSource,
     });
   }
 

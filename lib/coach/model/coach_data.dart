@@ -44,6 +44,7 @@ final class CoachData {
     required this.block,
     required Map<String, String> routineIds,
     required List<Map<String, dynamic>> proposals,
+    required List<Map<String, dynamic>> weeklyReviews,
     required Map<String, dynamic> review,
     required Map<String, dynamic> nutrition,
     required Map<String, dynamic> onExtra,
@@ -57,6 +58,7 @@ final class CoachData {
         soreness = Map.unmodifiable(soreness),
         routineIds = Map.unmodifiable(routineIds),
         proposals = List.unmodifiable(proposals),
+        weeklyReviews = List.unmodifiable(weeklyReviews),
         review = Map.unmodifiable(review),
         nutrition = Map.unmodifiable(nutrition),
         _onExtra = Map.unmodifiable(onExtra),
@@ -76,6 +78,7 @@ final class CoachData {
         block: null,
         routineIds: const {},
         proposals: const [],
+        weeklyReviews: const [],
         review: const {},
         nutrition: const {},
         onExtra: const {},
@@ -135,6 +138,10 @@ final class CoachData {
           for (final p in json['proposals'] as List)
             if (p is Map<String, dynamic>) p,
       ],
+      weeklyReviews: [
+        if (json['weeklyReviews'] is List)
+          for (final r in json['weeklyReviews'] as List) ?jsonMap(r),
+      ],
       review: jsonMap(json['review']) ?? const {},
       nutrition: jsonMap(json['nutrition']) ?? const {},
       onExtra: {
@@ -160,6 +167,7 @@ final class CoachData {
     'block',
     'routineIds',
     'proposals',
+    'weeklyReviews',
     'review',
     'nutrition',
   };
@@ -188,6 +196,9 @@ final class CoachData {
 
   /// Proposals with their state and undo data. Shaped by the recovery and nutrition modules.
   final List<Map<String, dynamic>> proposals;
+
+  /// The saved weekly reviews, one per week, oldest first. Shaped by the review module.
+  final List<Map<String, dynamic>> weeklyReviews;
 
   /// Weekly review bookkeeping. Shaped by the recovery module.
   final Map<String, dynamic> review;
@@ -223,6 +234,7 @@ final class CoachData {
       block == null &&
       routineIds.isEmpty &&
       proposals.isEmpty &&
+      weeklyReviews.isEmpty &&
       review.isEmpty &&
       nutrition.isEmpty &&
       _onExtra.isEmpty &&
@@ -267,6 +279,7 @@ final class CoachData {
     ck.BlockPlan? block,
     Map<String, String>? routineIds,
     List<Map<String, dynamic>>? proposals,
+    List<Map<String, dynamic>>? weeklyReviews,
     Map<String, dynamic>? review,
     Map<String, dynamic>? nutrition,
   }) {
@@ -288,6 +301,7 @@ final class CoachData {
       block: block,
       routineIds: routineIds,
       proposals: proposals,
+      weeklyReviews: weeklyReviews,
       review: review,
       nutrition: nutrition,
       extra: {
@@ -309,6 +323,7 @@ final class CoachData {
     ck.BlockPlan? block,
     Map<String, String>? routineIds,
     List<Map<String, dynamic>>? proposals,
+    List<Map<String, dynamic>>? weeklyReviews,
     Map<String, dynamic>? review,
     Map<String, dynamic>? nutrition,
     Map<String, dynamic>? extra,
@@ -326,6 +341,7 @@ final class CoachData {
         block: block ?? this.block,
         routineIds: routineIds ?? this.routineIds,
         proposals: proposals ?? this.proposals,
+        weeklyReviews: weeklyReviews ?? this.weeklyReviews,
         review: review ?? this.review,
         nutrition: nutrition ?? this.nutrition,
         onExtra: _onExtra,
@@ -349,6 +365,7 @@ final class CoachData {
         if (block != null) 'block': block!.toJson(),
         if (routineIds.isNotEmpty) 'routineIds': {...routineIds},
         if (proposals.isNotEmpty) 'proposals': jsonCopy(proposals),
+        if (weeklyReviews.isNotEmpty) 'weeklyReviews': jsonCopy(weeklyReviews),
         if (review.isNotEmpty) 'review': jsonCopy(review),
         if (nutrition.isNotEmpty) 'nutrition': jsonCopy(nutrition),
         for (final e in _extra.entries) e.key: jsonCopy(e.value),

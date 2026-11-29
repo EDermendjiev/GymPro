@@ -7,9 +7,14 @@ import '../../state/fit_state.dart';
 import '../facade.dart';
 import '../model/coach_data.dart';
 import '../review/review_brief.dart';
+import '../review/review_prompt.dart';
 import 'block_input_adapter.dart' show coachIsoDay;
 
 const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/// The weekly review prompt for the days [from] to [to] (both included).
+String coachReviewPromptText(FitState fit, {required DateTime from, required DateTime to}) =>
+    buildWeeklyReviewPrompt(coachReviewBrief(fit, from: from, to: to));
 
 /// The brief for the days [from] to [to] (both included) from [fit].
 WeeklyReviewBrief coachReviewBrief(FitState fit, {required DateTime from, required DateTime to}) {

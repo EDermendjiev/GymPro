@@ -735,8 +735,9 @@ mixin CoachState
   }
 
   /// Stores [proposals] (the coach packages' JSON) as pending, leaving out those already pending or recently
-  /// dismissed, then applies the ones the coach applies by itself.
-  void _coachAddProposals(List<Map<String, dynamic>> proposals) {
+  /// dismissed, then applies the ones the coach applies by itself. A weekly review's proposals always ask. Returns
+  /// the ids of the proposals stored.
+  List<String> _coachAddProposals(List<Map<String, dynamic>> proposals) {
     final today = _coachDay(coachClock());
     final since = _coachDay(DateTime.parse(today).subtract(const Duration(days: coachDismissedDays)));
     final blocked = {
@@ -758,19 +759,22 @@ mixin CoachState
         'kind': kind.wire,
         'state': CoachProposalState.pending.name,
         'createdOn': today,
-        for (final k in const ['title', 'rationale', 'ruleIds', 'payload', 'appliesFrom', 'expiresOn'])
+        for (final k in const ['title', 'rationale', 'ruleIds', 'payload', 'appliesFrom', 'expiresOn', 'source'])
           if (p[k] != null) k: p[k],
       });
       added.add(id);
     }
-    if (added.isEmpty) return;
+    if (added.isEmpty) return added;
     coach = coach.copyWith(proposals: records);
     for (final id in added) {
       final p = coachProposals.where((x) => x.id == id).firstOrNull;
-      if (p != null && coachTierFor(p.kind, askFirst: coachAskFirst) == CoachAutonomyTier.applyWithUndo) {
+      if (p != null &&
+          p.record['source'] != coachWeeklyReviewSource &&
+          coachTierFor(p.kind, askFirst: coachAskFirst) == CoachAutonomyTier.applyWithUndo) {
         _coachApply(p);
       }
     }
+    return added;
   }
 
   /// Puts aside pending proposals past their last day, and forgets the undo data of proposals applied more than
@@ -822,6 +826,130 @@ mixin CoachState
   }
 
   // Weekly review (v1.4.0).
+
+  /// The week a review looks at (R-WR-03): the last full week by [weekStartDay], or the week ending today on its
+  /// last day; with [last7], the seven days ending today.
+  ({DateTime from, DateTime to}) coachReviewWeek({bool last7 = false}) {
+    final now = coachClock();
+    final today = DateTime(now.year, now.month, now.day);
+    if (last7) return (from: DateTime(today.year, today.month, today.day - 6), to: today);
+    final start = DateTime(today.year, today.month, today.day - (today.weekday - weekStartDay + 7) % 7);
+    final last = DateTime(start.year, start.month, start.day + 6);
+    if (last == today) return (from: start, to: today);
+    return (
+      from: DateTime(start.year, start.month, start.day - 7),
+      to: DateTime(start.year, start.month, start.day - 1),
+    );
+  }
+
+  /// The prompt for the review of [coachReviewWeek].
+  String coachReviewPrompt({bool last7 = false}) {
+    final w = coachReviewWeek(last7: last7);
+    return coachReviewPromptText(this as FitState, from: w.from, to: w.to);
+  }
+
+  /// Reads a reply pasted from the AI.
+  CoachReviewReply coachReadReview(String raw) => coachParseReview(raw);
+
+  /// The suggestions of [reply], checked against the plan and targets now.
+  List<CoachCheckedSuggestion> coachCheckReview(CoachReviewReply reply) =>
+      coachCheckSuggestions(reply, _coachReviewContext());
+
+  CoachReviewContext _coachReviewContext() {
+    final now = coachClock();
+    final next = CoachFacade.nextMonday(now);
+    final nutrition = coachSetsGoals;
+    final targets = coachNutritionTargets;
+    return CoachReviewContext(
+      planExerciseIds: CoachFacade.blockExerciseIds(coach, now),
+      usableExerciseIds: {
+        for (final e in allExercises)
+          if (fitsHere(e) && !isArchived(e.id)) e.id,
+      },
+      exerciseNames: {for (final e in allExercises) e.id: e.name},
+      muscles: CoachFacade.trackedMuscles.toSet(),
+      weeklyTargets: coachReviewSetTargets(now),
+      kcal: nutrition ? targets?.kcal : null,
+      kcalFloor: nutrition && targets != null
+          ? CoachFacade.kcalFloor(
+              bodyweightKg: nutritionWeightKg, sex: profile.sex, activity: profile.activity, coach: coach)
+          : null,
+      deloadThisWeek: _coachDeloadSoon(),
+      nextWeekStart: next,
+      expiresOn: _coachDay(DateTime.parse(next).add(const Duration(days: 6))),
+      planOn: coach.isOn(CoachModule.plan) && coach.block != null,
+      nutritionOn: nutrition && targets != null,
+    );
+  }
+
+  /// Whether a deload runs this week or comes next week: the block's, or one the user has applied or not yet
+  /// answered.
+  bool _coachDeloadSoon() {
+    final now = coachClock();
+    final weeks = {CoachFacade.mondayOf(now), CoachFacade.nextMonday(now)};
+    for (final p in coachProposals) {
+      if (p.kind != CoachProposalKind.standardDeload && p.kind != CoachProposalKind.targetedDeload) continue;
+      final deload = p.record['deload'];
+      final week = switch (p.state) {
+        CoachProposalState.pending => p.payload['weekStart'],
+        CoachProposalState.applied => deload is Map ? deload['weekStart'] : p.payload['weekStart'],
+        _ => null,
+      };
+      if (weeks.contains(week)) return true;
+    }
+    return CoachFacade.blockDeloadSoon(coach, now);
+  }
+
+  /// Saves [reply] as the review of [coachReviewWeek], replacing one saved before for the same week. Its accepted
+  /// suggestions become proposals that wait for the user, whatever their kind.
+  void coachSaveReview(CoachReviewReply reply, {bool last7 = false}) {
+    final w = coachReviewWeek(last7: last7);
+    final checked = coachCheckReview(reply);
+    final ids = _coachAddProposals([
+      for (final c in checked)
+        if (c is CoachAcceptedSuggestion) c.proposal,
+    ]);
+    final record = CoachWeeklyReview.recordOf(
+      reply,
+      weekStart: _coachDay(w.from),
+      weekEnd: _coachDay(w.to),
+      savedOn: _coachDay(coachClock()),
+      proposalIds: ids,
+      rejected: [
+        for (final c in checked)
+          if (c is CoachRejectedSuggestion) c,
+      ],
+    );
+    coach = coach.copyWith(weeklyReviews: CoachWeeklyReview.upsert(coach.weeklyReviews, record));
+    _persist();
+    notifyListeners();
+  }
+
+  /// Whether a review is saved for the week [coachReviewWeek] gives.
+  bool coachHasReview({bool last7 = false}) =>
+      coach.weeklyReviews.any((r) => r['weekStart'] == _coachDay(coachReviewWeek(last7: last7).from));
+
+  /// The saved reviews, newest week first; none while the module is off.
+  List<CoachWeeklyReview> get coachReviews => coach.isOn(CoachModule.review)
+      ? [for (final r in coach.weeklyReviews.reversed) ?CoachWeeklyReview.read(r)]
+      : const [];
+
+  /// Whether Home shows "Your week is ready to review": the module on, today the last day of the week, that week
+  /// not reviewed and the card not put aside.
+  bool get coachReviewDue {
+    if (!coach.isOn(CoachModule.review)) return false;
+    final w = coachReviewWeek();
+    final now = coachClock();
+    if (w.to != DateTime(now.year, now.month, now.day)) return false;
+    return coach.review['reviewCardDismissed'] != _coachDay(w.from) && !coachHasReview();
+  }
+
+  /// Puts the Home card aside for this week.
+  void coachDismissReviewCard() {
+    coach = coach.copyWith(review: {...coach.review, 'reviewCardDismissed': _coachDay(coachReviewWeek().from)});
+    _persist();
+    notifyListeners();
+  }
 
   /// The sets logged in the seven days from [from] by the coach's muscle names, for the weekly review.
   Map<String, double> coachReviewMuscleSets(DateTime from) => CoachFacade.muscleSetsByName(_coachInputs(), from);

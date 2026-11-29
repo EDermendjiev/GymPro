@@ -699,6 +699,27 @@ abstract final class CoachFacade {
     return _sessionFor(block, templateKey, coachIsoDay(today))?.kind == ck.SessionKind.deload;
   }
 
+  /// The exercises of the block's sessions from the week of [today] on; empty without a block.
+  static Set<String> blockExerciseIds(CoachData coach, DateTime today) {
+    final block = coach.block;
+    if (block == null) return const {};
+    final week = ct.blockWeekIndex(ck.mondayOf(coachIsoDay(today)), block.startsOn, block.weeks);
+    return {
+      for (final s in block.sessions)
+        if (s.weekIndex >= week)
+          for (final e in s.exercises) e.exerciseId,
+    };
+  }
+
+  /// Whether the block has a deload session in the week of [today] or the next.
+  static bool blockDeloadSoon(CoachData coach, DateTime today) {
+    final block = coach.block;
+    if (block == null) return false;
+    final week = ct.blockWeekIndex(ck.mondayOf(coachIsoDay(today)), block.startsOn, block.weeks);
+    return block.sessions
+        .any((s) => s.kind == ck.SessionKind.deload && (s.weekIndex == week || s.weekIndex == week + 1));
+  }
+
   /// The Monday of the week of [today].
   static String mondayOf(DateTime today) => ck.mondayOf(coachIsoDay(today));
 
