@@ -64,6 +64,20 @@ final class CoachNutritionTargets {
   final List<String> ruleIds;
 }
 
+/// One kind of day's calories and macros, in whole grams.
+typedef CoachDayMacros = ({int kcal, int proteinG, int fatG, int carbsG});
+
+/// The coach's goals for a training day and for a rest day: carbohydrate moves from rest days onto training days,
+/// protein and fat are the same every day, and the week keeps the daily target's calories.
+final class CoachDayTypeTargets {
+  CoachDayTypeTargets({required this.training, required this.rest, required List<String> ruleIds})
+      : ruleIds = List.unmodifiable(ruleIds);
+
+  final CoachDayMacros training;
+  final CoachDayMacros rest;
+  final List<String> ruleIds;
+}
+
 /// What one weigh-in review found (Task 6.2).
 final class CoachNutritionReview {
   CoachNutritionReview({

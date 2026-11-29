@@ -1226,6 +1226,30 @@ mixin CoachState
     );
   }
 
+  /// The coach's training-day and rest-day goals, or null while the nutrition module is off or the week has no
+  /// training day or no rest day. Worked out from the same inputs as [coachNutritionTargets].
+  CoachDayTypeTargets? get coachDayTypeTargets {
+    if (!coach.isOn(CoachModule.nutrition)) return null;
+    final kg = nutritionWeightKg, sex = profile.sex, activity = profile.activity, days = _coachTrainingWeekdays;
+    return _remember(
+      'coachDayTypeTargets',
+      () => CoachFacade.dayTypeTargets(
+          bodyweightKg: kg, sex: sex, activity: activity, coach: coach, trainingDaysPerWeek: days),
+      (kg, sex, activity, identityHashCode(coach), days),
+    );
+  }
+
+  /// How many weekdays have training planned: a routine in the weekly schedule (in a rotation, which has no
+  /// weekdays, the coach block's days) or a weekly sport.
+  int get _coachTrainingWeekdays => {
+        if (rotating)
+          ...CoachFacade.blockWeekdays(coach)
+        else
+          for (var d = 1; d <= 7; d++)
+            if (planIdsOn(d).any((id) => routineById(id) != null)) d,
+        for (final s in coachSports) ...s.weekdays,
+      }.length;
+
   /// Whether the goals in force are the coach's: the nutrition module is on and the user has not set their own.
   bool get coachSetsGoals => coach.isOn(CoachModule.nutrition) && !nutritionGoalsSet;
 
@@ -1257,15 +1281,16 @@ mixin CoachState
   /// the module is off. The texts are in English.
   List<String> coachNutritionRules() {
     final c = coachNutritionTargets;
-    return c == null ? const [] : CoachFacade.ruleSummaries(c.ruleIds);
+    return c == null ? const [] : CoachFacade.ruleSummaries([...c.ruleIds, ...?coachDayTypeTargets?.ruleIds]);
   }
 
   /// Set while the stock suggestion is worked out for [coachNutritionGoals], so the seam stays out of the way.
   bool _coachStockGoals = false;
 
-  /// The suggested goals while the nutrition module is on: the coach's calories, protein, fat and carbs, with
-  /// water, fibre, sugar, sodium and glass size as the app's own suggestion has them. Manually set goals still win,
-  /// because [activeGoals] only asks for suggested goals when none are set.
+  /// The suggested goals while the nutrition module is on: the coach's calories, protein, fat and carbs (a training
+  /// day's, while the week splits into training and rest days), with water, fibre, sugar, sodium and glass size as
+  /// the app's own suggestion has them. Manually set goals still win, because [activeGoals] only asks for suggested
+  /// goals when none are set.
   @override
   NutritionGoals? coachNutritionGoals() {
     if (_coachStockGoals) return null;
@@ -1278,6 +1303,23 @@ mixin CoachState
     } finally {
       _coachStockGoals = false;
     }
-    return stock.copyWith(kcal: c.kcal, protein: c.proteinG, fat: c.fatG, carbs: c.carbsG);
+    final d = coachDayTypeTargets?.training;
+    return stock.copyWith(
+      kcal: d?.kcal ?? c.kcal,
+      protein: d?.proteinG ?? c.proteinG,
+      fat: d?.fatG ?? c.fatG,
+      carbs: d?.carbsG ?? c.carbsG,
+    );
+  }
+
+  /// A rest day's goals while the coach sets the goals and the week splits into training and rest days: the
+  /// training-day goals with the rest day's calories and carbs. The user's own rest-day goals still win, because
+  /// [goalsFor] asks for these only when none are set.
+  @override
+  NutritionGoals? coachRestGoals() {
+    if (!coachSetsGoals) return null;
+    final r = coachDayTypeTargets?.rest;
+    if (r == null) return null;
+    return activeGoals.copyWith(kcal: r.kcal, protein: r.proteinG, fat: r.fatG, carbs: r.carbsG);
   }
 }

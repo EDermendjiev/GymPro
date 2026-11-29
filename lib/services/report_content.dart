@@ -197,7 +197,7 @@ List<ReportBlock> _nutritionSummary(RangeReport r) {
     if (total.protein >= fit.goalsFor(d).protein) protein++;
     fiber += total.fiber;
   }
-  final rest = fit.restGoals;
+  final rest = fit.restGoals ?? fit.coachRestGoals(); // coach-seam
   final out = <ReportBlock>[
     RepSection(t.reportFood(f.days)),
     RepStats([

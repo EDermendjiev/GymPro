@@ -54,6 +54,7 @@ abstract class FitCore extends ChangeNotifier {
   double? coachWeeklySetTarget(String muscleId) => null;
   bool? coachDeloadWeek() => null;
   NutritionGoals? coachNutritionGoals() => null;
+  NutritionGoals? coachRestGoals() => null;
   void coachTick() {}
   bool coachLighten(WorkoutSession s) => false;
   void coachShapeSession(WorkoutSession s) {}

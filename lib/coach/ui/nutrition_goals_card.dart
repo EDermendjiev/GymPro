@@ -66,11 +66,21 @@ class CoachGoalsCard extends StatelessWidget {
                 SegOption(_phaseLabel(p), c.phase == p, () => fit.setCoachNutritionPhase(p)),
             ]),
           ]),
+          if (fit.coachDayTypeTargets case final d?) ...[
+            const SizedBox(height: 10),
+            Text(
+              key: const ValueKey('coach-day-type'),
+              t.coachDayTypeLine(_energy(d.training.kcal), _energy(d.rest.kcal)),
+              style: AppTheme.f(12.5, weight: FontWeight.w600, color: gc.textSecondary),
+            ),
+          ],
         ]),
       ),
     );
   }
 }
+
+String _energy(int kcal) => '${fit.energyOf(kcal)} ${fit.energyUnit}';
 
 /// The user's own goals are in force: says so, and offers the coach's goals instead, with what that replaces.
 class _RestoreCard extends StatelessWidget {

@@ -8379,6 +8379,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coachPhaseLoss => 'Lose';
 
   @override
+  String coachDayTypeLine(String train, String rest) {
+    return 'Training day $train · Rest day $rest';
+  }
+
+  @override
   String coachGoalsBasis(String weight, String energy) {
     return 'For $weight: about $energy a day keeps your weight';
   }

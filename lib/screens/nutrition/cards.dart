@@ -62,7 +62,7 @@ class _HeroCard extends StatelessWidget {
       radius: 26,
       padding: const EdgeInsets.fromLTRB(10, 16, 10, 18),
       child: Column(children: [
-        if (fit.restGoals != null) ...[
+        if (fit.restGoals != null || fit.coachRestGoals() != null) ...[ // coach-seam
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(training ? PhosphorIconsFill.barbell : PhosphorIconsFill.bed,
                 size: 13, color: training ? gc.accent : gc.sage),

@@ -168,3 +168,4 @@ coachSportSessionHint
 coachSportSessionWhich
 coachSportSessionSave
 coachSportSessionLogged
+coachDayTypeLine

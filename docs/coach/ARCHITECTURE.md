@@ -160,7 +160,7 @@ move the code into `lib/coach/` or add a row to this table in the same change.
 | File | Seam | Status |
 |---|---|---|
 | `pubspec.yaml` | six path dependencies (`coach_planner` added with the smart planner) | done |
-| `lib/state/fit_core.dart` | block of no-op virtual methods (`coachNextPlan`, `coachOpeningSets`, `coachDefaultPicks`, `coachFocusMuscles`, `coachSetLogged`, `coachWarmupSets`, `coachTargetLabel`, `coachWhy`, `coachWeeklySetTarget`, `coachDeloadWeek`, `coachNutritionGoals`, `coachTick`, `coachLighten`, `coachShapeSession`, `coachMuscleSetsThisWeek`, `coachSportDay`) | done |
+| `lib/state/fit_core.dart` | block of no-op virtual methods (`coachNextPlan`, `coachOpeningSets`, `coachDefaultPicks`, `coachFocusMuscles`, `coachSetLogged`, `coachWarmupSets`, `coachTargetLabel`, `coachWhy`, `coachWeeklySetTarget`, `coachDeloadWeek`, `coachNutritionGoals`, `coachRestGoals`, `coachTick`, `coachLighten`, `coachShapeSession`, `coachMuscleSetsThisWeek`, `coachSportDay`) | done |
 | `lib/state/fit_state.dart` | import of `lib/coach/coach.dart`, `part`, mixin in the `with` list, one line each in `loadFromStore`, `toJson`, `applyBackup`, `resetAllData`; `coachTick()` at the end of `loadFromStore` | done |
 | `packages/sync/lib/sync.dart` | `coach` merges atomically (newest wins) | done |
 | `lib/models/progression.dart` | `ProgressKind.auto` appended at the end of the enum | done |
@@ -169,6 +169,8 @@ move the code into `lib/coach/` or add a row to this table in the same change.
 | `lib/screens/session_screen.dart` | import of the barrel; `build` hands the coach's one-shot requests (first-set correction toast with Undo, the effort question) to `coachSessionPrompts`; the coach's target line (`CoachTargetLine`, which opens the why-sheet) right under `_nextRow`; on the workout summary, the soreness row (`CoachSorenessRow`) under the check-in card | done |
 | `lib/screens/onboarding_screen.dart` | import of the barrel; the coach's pages (`coachOnboardingPageCount`, four since the smart planner) appended to the `PageView` list, numbered from `_last - coachOnboardingPageCount + 1`; the page count; `_finish` hands the answers to `coachFinishOnboarding` | done |
 | `lib/screens/home_screen.dart` | import of the barrel; the block and its week in the hero card's subtitle; "Why this plan" under it (`CoachPlanWhy`); the coach's slot (`CoachHomeSlot`: proposals, notes, hints, the soreness row) under the day's card in the phone layout, and as a card of the desktop layout's flow after the day's card while it has something to show (`coachShowsHomeSlot`); the week ahead (`CoachWeekAhead`: the routines planned for the next six days, or the next rotation steps) right after the slot, in both layouts, while anything is planned ahead; in the week strip, a ball on a day with a logged sport session, on the done color once the day has come (four lines); "Train anyway" on a rotation's rest day opens the start sheet too while sport sessions can be logged | done |
+| `lib/screens/nutrition/cards.dart` | the hero card's Training day / Rest day label also shows while the coach's rest-day goals apply | done |
+| `lib/services/report_content.dart` | the report's rest-day goals line also shows the coach's rest-day goals | done |
 | `lib/screens/start_sheet.dart` | import of the barrel; "Log a sport session" (`CoachLogSportOption`) after the start options | done |
 | `lib/widgets/day_off_sheet.dart` | import of the barrel; the "Sport session" line (`coachDayOffSportItems`) after "I trained" | done |
 | `lib/screens/progress_screen.dart` | import of the barrel; in the day sheet, "Rest day" only without a logged sport session (two lines), and the logged sport sessions (`CoachDaySports`) above "Log a workout"; while Nutrition holds the library's tab, the exercise library's way in: on wide screens a barbell button (`CoachLibraryButton`) before the header's pill, on phones a row (`CoachLibraryRow`) under the title, where the header has no room for it | done |
@@ -177,7 +179,7 @@ move the code into `lib/coach/` or add a row to this table in the same change.
 | `lib/state/settings_state.dart` | `deloadWeek` asks the seam first; `homeOrderShown` leaves out the Nutrition card, so Home, its order sheet and its preview never show it: Nutrition is in the bar while it is on and nowhere while it is off (two lines) | done |
 | `lib/state/stats_state.dart` | `muscleSetsThisWeek` asks `coachMuscleSetsThisWeek` first; `muscleHeatThisWeek` asks `coachWeeklySetTarget` per muscle before the app's own per-muscle goal (`_heat`); `daysDoneThisWeek` also counts a day with a logged sport session (`coachSportDay`) | done |
 | `lib/services/home_widget_bridge.dart` | the widget's week marks a day with a logged sport session done (`coachSportDay`) | done |
-| `lib/state/nutrition_state.dart` | `suggestedGoals` asks the seam first; `setNutritionBeta(false)` while Nutrition is open goes Home; `goNutrition` empties the route stack, so every way in (bar, sidebar, widget, supplements link, a shared food or meal plan) opens Nutrition as the tab | done |
+| `lib/state/nutrition_state.dart` | `suggestedGoals` asks the seam first; `goalsFor` takes the coach's rest-day goals (`coachRestGoals`) when the user has none; `isTrainingDay` also counts a day with a logged sport session (`coachSportDay`); `setNutritionBeta(false)` while Nutrition is open goes Home; `goNutrition` empties the route stack, so every way in (bar, sidebar, widget, supplements link, a shared food or meal plan) opens Nutrition as the tab | done |
 | `lib/screens/nutrition_screen.dart`, `lib/screens/nutrition/settings.dart` | import of the barrel (for its part `nutrition/settings.dart`); the coach's goals card (`CoachGoalsCard`) under the goals sheet's title; Nutrition is always a tab: the header has no back arrow and the phone list leaves room for the bar | done |
 | `lib/widgets/ui_kit.dart` | `ScreenHeader.onBack` is nullable; null draws no back arrow (every upstream caller passes one) | done |
 | `lib/screens/settings_screen.dart` | "Coach" category: import of the barrel, the category, its title, its place in the Home group, its section | done |
@@ -565,6 +567,19 @@ protein, fat and carbs. Water, fibre, sugar, sodium and glass size are the
 app's own suggestion, worked out by the stock code path (the seam stands aside
 while `CoachState` asks for it). Goals the user has set by hand always win:
 `activeGoals` only asks for the suggestion when none are set.
+
+**Training days and rest days (N-CHO-02).** While the coach sets the goals, the week splits into training days and
+rest days (`coach_nutrition`'s `splitByDayType`): each training day gets 20 % of the daily carbs on top, the rest days
+give the same amount up between them, protein and fat stay the same, so the week keeps the daily target's
+calories (give or take the rounding to 5 g). Rest days never drop below the carb minimum; the shift shrinks to fit.
+The number of training days is the weekdays with a routine in the weekly schedule (in a rotation, which has no
+weekdays, the coach block's days) or a weekly sport; with none, or with seven, there is no split.
+`coachNutritionGoals` then answers with a training day's numbers (so `activeGoals` is a training day, as upstream's
+are when rest-day goals are set) and `coachRestGoals` with a rest day's, which `goalsFor` takes when the user has
+no rest-day goals of their own. A day is a training day as upstream decides (a logged workout, or today's planned
+session) or when it has a logged sport session. The hero card's Training day / Rest day label shows while either
+rest-day goals apply, the report lists the rest-day goals, and the coach's card shows "Training day … · Rest
+day …".
 
 ### Weigh-in review
 

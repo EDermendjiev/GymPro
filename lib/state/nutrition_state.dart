@@ -99,6 +99,7 @@ mixin NutritionState on FitCore, ToolsState, StatsState {
   }
 
   bool isTrainingDay(DateTime day) {
+    if (coachSportDay(day)) return true; // coach-seam
     final key = _dayKey(day);
     if (_sessionsOnDay(key).isNotEmpty || _sessionsOnDay(shiftDays(key, -1)).any((s) => _dayKey(s.date) == key)) return true;
     if (key != _dayKey(DateTime.now())) return false;
@@ -106,7 +107,7 @@ mixin NutritionState on FitCore, ToolsState, StatsState {
   }
 
   NutritionGoals goalsFor(DateTime day) {
-    final rest = restGoals;
+    final rest = restGoals ?? coachRestGoals(); // coach-seam
     if (rest == null || isTrainingDay(day)) return activeGoals;
     final a = activeGoals;
     return rest.copyWith(

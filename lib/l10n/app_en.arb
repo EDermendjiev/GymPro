@@ -2897,6 +2897,8 @@
   "coachPhaseGain": "Gain",
   "coachPhaseMaintain": "Maintain",
   "coachPhaseLoss": "Lose",
+  "coachDayTypeLine": "Training day {train} · Rest day {rest}",
+  "@coachDayTypeLine": {"placeholders": {"train": {"type": "String"}, "rest": {"type": "String"}}},
   "coachGoalsBasis": "For {weight}: about {energy} a day keeps your weight",
   "@coachGoalsBasis": {"placeholders": {"weight": {"type": "String"}, "energy": {"type": "String"}}},
   "coachGoalsGain": "Plus {energy} a day to gain",

@@ -14600,6 +14600,12 @@ abstract class AppLocalizations {
   /// **'Lose'**
   String get coachPhaseLoss;
 
+  /// No description provided for @coachDayTypeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Training day {train} · Rest day {rest}'**
+  String coachDayTypeLine(String train, String rest);
+
   /// No description provided for @coachGoalsBasis.
   ///
   /// In en, this message translates to:

@@ -79,6 +79,14 @@ void _expectMacros(NutritionGoals g, Map<String, dynamic> out, {String? reason})
   );
 }
 
+/// The coach's daily target as goals. Since the training-day/rest-day split (N-CHO-02), [FitState.suggestedGoals]
+/// holds a training day's goals whenever the week has training days and rest days, so the fixture's daily target
+/// is read here.
+NutritionGoals _daily() {
+  final c = fit.coachNutritionTargets!;
+  return NutritionGoals(kcal: c.kcal, protein: c.proteinG, fat: c.fatG, carbs: c.carbsG);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -90,10 +98,13 @@ void main() {
   });
 
   group('6.1 coach goals', () {
-    test('golden profile G1 through fit.suggestedGoals', () {
+    test('golden profile G1 through fit; the suggested goals are its training day', () {
       final g1 = _case('G1:');
       _arrange(g1['input'] as Map<String, dynamic>);
-      _expectMacros(fit.suggestedGoals, g1['output'] as Map<String, dynamic>);
+      _expectMacros(_daily(), g1['output'] as Map<String, dynamic>);
+      final train = fit.coachDayTypeTargets!.training;
+      expect([fit.suggestedGoals.kcal, fit.suggestedGoals.protein, fit.suggestedGoals.fat, fit.suggestedGoals.carbs],
+          [train.kcal, train.proteinG, train.fatG, train.carbsG]);
       final c = fit.coachNutritionTargets!;
       expect(c.phase, CoachNutritionPhase.gain);
       expect(c.phasePicked, isFalse);
@@ -108,11 +119,11 @@ void main() {
       _arrange(input);
       fit.bodyweight.clear();
       fit.profile.weightKg = (input['bodyweightKg'] as num).toDouble();
-      _expectMacros(fit.suggestedGoals, g1['output'] as Map<String, dynamic>);
+      _expectMacros(_daily(), g1['output'] as Map<String, dynamic>);
       fit.bodyweight.add(BodyweightEntry(DateTime(2026, 10, 1), 90));
       fit.bodyweight.add(BodyweightEntry(DateTime(2026, 11, 2), 72));
       fit.profile.weightKg = 90;
-      _expectMacros(fit.suggestedGoals, g1['output'] as Map<String, dynamic>);
+      _expectMacros(_daily(), g1['output'] as Map<String, dynamic>);
     });
 
     test('with only the switch on: maintain, novice, and no sports', () {
@@ -177,11 +188,13 @@ void main() {
     test('manually set goals win over the coach', () {
       _arrange(_case('G1:')['input'] as Map<String, dynamic>);
       const own = NutritionGoals(kcal: 2000, protein: 150, carbs: 200, fat: 60);
-      expect(fit.activeGoals.kcal, 3100);
+      expect(_daily().kcal, 3100);
       fit.setNutritionGoals(own);
       expect(fit.activeGoals.toJson(), own.toJson());
       expect(fit.goalsFor(DateTime(2026, 11, 3)).kcal, 2000);
-      expect(fit.suggestedGoals.kcal, 3100, reason: 'the suggestion is still the coach\'s');
+      expect(_daily().kcal, 3100);
+      expect(fit.suggestedGoals.kcal, fit.coachDayTypeTargets!.training.kcal,
+          reason: 'the suggestion is still the coach\'s');
       fit.persistNow();
       fit.loadFromStore();
       expect(fit.activeGoals.toJson(), own.toJson());
@@ -216,7 +229,7 @@ void main() {
       _arrange(g1['input'] as Map<String, dynamic>);
       int kcalAt(double activity) {
         fit.profile.activity = activity;
-        return fit.suggestedGoals.kcal;
+        return _daily().kcal;
       }
 
       // G1 is lightly active: the app's Light.
@@ -284,7 +297,8 @@ void main() {
       fit.useCoachGoals();
       expect(fit.nutritionGoalsSet, isFalse);
       expect(fit.restGoals, isNull, reason: 'rest-day goals are the user\'s own too');
-      expect(fit.goalsFor(DateTime(2026, 11, 3)).toJson(), coachGoals, reason: 'rest days included');
+      expect(fit.goalsFor(DateTime(2026, 11, 3)).toJson(), fit.coachRestGoals()!.toJson(),
+          reason: "a rest day gets the coach's rest-day goals");
       expect(fit.nutritionGoals.toJson(), const NutritionGoals().toJson(), reason: 'as on a fresh install');
       expect(fit.activeGoals.toJson(), coachGoals);
       expect(fit.coachSetsGoals, isTrue);

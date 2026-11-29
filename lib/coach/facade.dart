@@ -928,6 +928,28 @@ abstract final class CoachFacade {
     );
   }
 
+  /// The training-day and rest-day goals for the targets [nutritionTargets] gives (the same inputs), for a week with
+  /// [trainingDaysPerWeek] training days; null when there is nothing to split (no training day or no rest day).
+  static CoachDayTypeTargets? dayTypeTargets({
+    required double bodyweightKg,
+    required String sex,
+    required double activity,
+    required CoachData coach,
+    required int trainingDaysPerWeek,
+  }) {
+    final (t, _) = _nutrition(bodyweightKg: bodyweightKg, sex: sex, activity: activity, coach: coach);
+    final split = cn.splitByDayType(t, trainingDaysPerWeek: trainingDaysPerWeek);
+    if (split == null) return null;
+    CoachDayMacros day(cn.DayTypeMacros d) =>
+        (kcal: d.kcal, proteinG: d.proteinG.round(), fatG: d.fatG.round(), carbsG: d.carbsG.round());
+    return CoachDayTypeTargets(training: day(split.training), rest: day(split.rest), ruleIds: split.ruleIds);
+  }
+
+  /// The weekdays (1 = Monday … 7 = Sunday) the coach's block has a lifting session on; empty without a block.
+  static Set<int> blockWeekdays(CoachData coach) => {
+        for (final p in coach.block?.schedule.placements ?? const <ck.DayPlacement>[]) p.weekday,
+      };
+
   /// The nutrition package's targets for [nutritionTargets], and whether the phase was picked.
   static (cn.NutritionTargets, bool) _nutrition({
     required double bodyweightKg,
