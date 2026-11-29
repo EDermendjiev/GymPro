@@ -197,6 +197,14 @@ void main() {
       await _unpump(tester);
     });
 
+    test('Home never lists the Nutrition card, with Nutrition on or off', () {
+      for (final on in [true, false]) {
+        fit.setNutritionBeta(on);
+        expect(fit.homeOrderShown, isNot(contains('nutrition')));
+        expect(fit.homeOrderShown, contains('folders'));
+      }
+    });
+
     test('switched off while open → Home', () {
       fit.setNutritionBeta(true);
       fit.goNutrition();

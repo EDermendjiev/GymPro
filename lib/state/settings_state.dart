@@ -643,7 +643,8 @@ mixin SettingsState on FitCore, ToolsState, LibraryState {
     notifyListeners();
   }
 
-  List<String> get homeOrderShown {
+  List<String> get homeOrderShown => [for (final id in _homeOrderAll) if (id != 'nutrition') id]; // coach-seam
+  List<String> get _homeOrderAll { // coach-seam
     final out = [
       for (final id in homeOrder)
         if (kHomeBlocks.contains(id)) id,

@@ -205,7 +205,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
     final header = ScreenHeader(
       title: t.nutrition,
       subtitle: _dayLabel,
-      onBack: fit.routeDepth == 0 ? null : fit.backFromNutrition, // coach-seam
+      onBack: null, // coach-seam
       badge: BetaTag(t.sectionBeta),
       actions: [
         RoundAction(
@@ -293,7 +293,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
       child: ListView(
         clipBehavior: Clip.none,
         cacheExtent: 600,
-        padding: EdgeInsets.fromLTRB(20, 12, 20, fit.routeDepth == 0 ? 110 : 40), // coach-seam
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 110), // coach-seam
         children: [
           for (final w in <Widget>[
             header,

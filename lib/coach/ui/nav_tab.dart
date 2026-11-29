@@ -30,17 +30,14 @@ CoachTab coachSlotTab() => fit.nutritionBeta
         go: fit.goExercises,
       );
 
-/// Whether Nutrition is a tab of the bar. It then has no card on Home: the bar is the way in.
-bool coachNutritionIsTab() => coachSlotTab().route == 'nutrition';
-
-/// Opens the exercise library from Progress's header on wide screens while the library has no tab of its own.
+/// Opens the exercise library from Progress's header on wide screens while Nutrition holds the library's tab.
 /// Draws nothing otherwise. Phones show [CoachLibraryRow] instead.
 class CoachLibraryButton extends StatelessWidget {
   const CoachLibraryButton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    if (coachSlotTab().route == 'exercises') return const SizedBox.shrink();
+    if (!fit.nutritionBeta) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 8),
       child: RoundAction(
@@ -72,13 +69,13 @@ const _backSize = 40.0;
 const coachLibraryBackRoom = _backSize + 12;
 
 /// The exercise library's row under Progress's title on a phone, where the header has no room for another button.
-/// Draws nothing while the library has a tab of its own.
+/// Draws nothing while Nutrition is off (the library then has its tab).
 class CoachLibraryRow extends StatelessWidget {
   const CoachLibraryRow({super.key});
 
   @override
   Widget build(BuildContext context) {
-    if (coachSlotTab().route == 'exercises') return const SizedBox.shrink();
+    if (!fit.nutritionBeta) return const SizedBox.shrink();
     final gc = context.gc;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

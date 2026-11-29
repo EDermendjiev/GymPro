@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-import '../coach/coach.dart'; // coach-seam
 import '../l10n/l10n.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
@@ -119,7 +118,7 @@ void _showOrderSheet(BuildContext context) {
   final gc = context.gc;
   var order = [
     for (final id in fit.homeOrderShown)
-      if ((id != 'nutrition' || (fit.nutritionBeta && !coachNutritionIsTab())) && (id != 'recovery' || fit.recoveryOn) && (id != 'steps' || (fit.stepsOn && fit.stepsAvailable))) id, // coach-seam
+      if ((id != 'nutrition' || fit.nutritionBeta) && (id != 'recovery' || fit.recoveryOn) && (id != 'steps' || (fit.stepsOn && fit.stepsAvailable))) id,
   ];
   showAppSheet<void>(
     context: context,
@@ -321,7 +320,7 @@ class _HomeSketch extends StatelessWidget {
         ]),
       ),
       'nutrition': (
-        fit.nutritionBeta && !coachNutritionIsTab(), // coach-seam
+        fit.nutritionBeta,
         _box(32,
             pad: const EdgeInsets.fromLTRB(9, 7, 9, 7),
             child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [

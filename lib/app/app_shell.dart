@@ -623,7 +623,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver, Single
       _collapse.value = 0;
       final from = _NavBarState._routes.indexOf(_lastRoute);
       final to = _NavBarState._routes.indexOf(route);
-      _sideways = from >= 0 && to >= 0 && fit.routeDepth == 0 && _lastDepth == 0; // coach-seam
+      _sideways = from >= 0 && to >= 0;
       _forward = _sideways ? to > from : fit.routeDepth >= _lastDepth;
       _lastRoute = route;
       _lastDepth = fit.routeDepth;
