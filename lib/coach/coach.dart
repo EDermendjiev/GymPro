@@ -17,6 +17,7 @@ export 'model/coach_recovery.dart' show CoachArea, CoachAutonomyTier, CoachCheck
 export 'model/coach_prompt.dart' show CoachCorrectionPrompt, CoachEffortPrompt, CoachPrompt;
 export 'model/coach_targets.dart' show CoachRx, CoachSessionTarget, CoachSetTarget, CoachWarmupSet;
 export 'facade.dart' show CoachFacade;
+export 'identity.dart' show coachAppName;
 export 'policy/autonomy.dart' show coachTierFor;
 export 'ui/session_prompts.dart' show CoachAskEffort, coachSessionPrompts;
 export 'ui/why_sheet.dart' show CoachTargetLine;

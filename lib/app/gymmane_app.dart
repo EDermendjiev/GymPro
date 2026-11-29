@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import '../coach/coach.dart'; // coach-seam
 import '../l10n/l10n.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
@@ -12,7 +13,7 @@ import 'app_shell.dart';
 import 'desktop.dart';
 
 // coach-seam: the fork's name. A constant, because the i18n test only lets upstream's name be a literal.
-const _kAppName = 'GymPro';
+const _kAppName = coachAppName;
 
 class GymManeApp extends StatefulWidget {
   const GymManeApp({super.key});

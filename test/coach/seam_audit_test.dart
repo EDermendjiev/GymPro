@@ -13,7 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 const _expected = <String, int>{
   'android/app/build.gradle.kts': 1, // app identity
   'android/app/src/main/AndroidManifest.xml': 1, // app identity
-  'lib/app/gymmane_app.dart': 1, // app identity
+  'lib/app/gymmane_app.dart': 2, // app identity, import of the barrel for the name constant
+  'lib/app/app_shell.dart': 2, // import of the barrel, the sidebar shows the app name
   'lib/screens/about_screen.dart': 3, // credit line and fork link
   'lib/state/fit_core.dart': 1, // block of no-op coach methods
   'lib/state/fit_state.dart': 8, // import, part, mixin, loadFromStore, toJson, applyBackup, resetAllData, coachTick at load
