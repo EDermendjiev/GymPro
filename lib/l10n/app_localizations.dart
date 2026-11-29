@@ -14504,6 +14504,180 @@ abstract class AppLocalizations {
   /// **'Have an AI of your choice look over your week'**
   String get coachReviewHint;
 
+  /// No description provided for @weeklyReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly review'**
+  String get weeklyReviewTitle;
+
+  /// No description provided for @weeklyReviewLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get weeklyReviewLastWeek;
+
+  /// No description provided for @weeklyReviewLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get weeklyReviewLast7;
+
+  /// No description provided for @weeklyReviewRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String weeklyReviewRange(String from, String to);
+
+  /// No description provided for @weeklyReviewPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'The prompt holds your training, food and body data. Share it only with an AI you trust.'**
+  String get weeklyReviewPrivacy;
+
+  /// No description provided for @weeklyReviewCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy prompt'**
+  String get weeklyReviewCopy;
+
+  /// No description provided for @weeklyReviewWentWell.
+  ///
+  /// In en, this message translates to:
+  /// **'Went well'**
+  String get weeklyReviewWentWell;
+
+  /// No description provided for @weeklyReviewImprove.
+  ///
+  /// In en, this message translates to:
+  /// **'To improve'**
+  String get weeklyReviewImprove;
+
+  /// No description provided for @weeklyReviewNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get weeklyReviewNextWeek;
+
+  /// No description provided for @weeklyReviewSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested changes'**
+  String get weeklyReviewSuggestions;
+
+  /// No description provided for @weeklyReviewSuggestionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each one waits on Home until you apply it.'**
+  String get weeklyReviewSuggestionsHint;
+
+  /// No description provided for @weeklyReviewNotApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Not applied: {why}'**
+  String weeklyReviewNotApplied(String why);
+
+  /// No description provided for @weeklyReviewSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save review'**
+  String get weeklyReviewSave;
+
+  /// No description provided for @weeklyReviewSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Review saved'**
+  String get weeklyReviewSaved;
+
+  /// No description provided for @weeklyReviewPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past reviews'**
+  String get weeklyReviewPast;
+
+  /// No description provided for @weeklyReviewMalformed.
+  ///
+  /// In en, this message translates to:
+  /// **'That reply isn’t in the expected format.'**
+  String get weeklyReviewMalformed;
+
+  /// No description provided for @weeklyReviewTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'The reply was cut off.'**
+  String get weeklyReviewTruncated;
+
+  /// No description provided for @weeklyReviewFixHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the fix, send it to the AI and paste its new reply here.'**
+  String get weeklyReviewFixHint;
+
+  /// No description provided for @weeklyReviewCopyFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy fix'**
+  String get weeklyReviewCopyFix;
+
+  /// No description provided for @weeklyReviewReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace this week’s review?'**
+  String get weeklyReviewReplace;
+
+  /// No description provided for @weeklyReviewReplaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The review saved for {range} is replaced by this one.'**
+  String weeklyReviewReplaceBody(String range);
+
+  /// No description provided for @weeklyReviewReplaceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get weeklyReviewReplaceAction;
+
+  /// No description provided for @weeklyReviewWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on Home'**
+  String get weeklyReviewWaiting;
+
+  /// No description provided for @weeklyReviewApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get weeklyReviewApplied;
+
+  /// No description provided for @weeklyReviewSetAside.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get weeklyReviewSetAside;
+
+  /// No description provided for @weeklyReviewPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Get an AI review of your week'**
+  String get weeklyReviewPrompt;
+
+  /// No description provided for @weeklyReviewDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week is ready to review'**
+  String get weeklyReviewDue;
+
+  /// No description provided for @weeklyReviewDueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy a prompt for your AI and paste its reply back.'**
+  String get weeklyReviewDueHint;
+
+  /// No description provided for @weeklyReviewOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get weeklyReviewOpen;
+
   /// No description provided for @coachAuto.
   ///
   /// In en, this message translates to:

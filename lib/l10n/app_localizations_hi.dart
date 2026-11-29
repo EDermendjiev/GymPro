@@ -8258,6 +8258,100 @@ class AppLocalizationsHi extends AppLocalizations {
   String get coachReviewHint => 'Have an AI of your choice look over your week';
 
   @override
+  String get weeklyReviewTitle => 'Weekly review';
+
+  @override
+  String get weeklyReviewLastWeek => 'Last week';
+
+  @override
+  String get weeklyReviewLast7 => 'Last 7 days';
+
+  @override
+  String weeklyReviewRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get weeklyReviewPrivacy =>
+      'The prompt holds your training, food and body data. Share it only with an AI you trust.';
+
+  @override
+  String get weeklyReviewCopy => 'Copy prompt';
+
+  @override
+  String get weeklyReviewWentWell => 'Went well';
+
+  @override
+  String get weeklyReviewImprove => 'To improve';
+
+  @override
+  String get weeklyReviewNextWeek => 'Next week';
+
+  @override
+  String get weeklyReviewSuggestions => 'Suggested changes';
+
+  @override
+  String get weeklyReviewSuggestionsHint => 'Each one waits on Home until you apply it.';
+
+  @override
+  String weeklyReviewNotApplied(String why) {
+    return 'Not applied: $why';
+  }
+
+  @override
+  String get weeklyReviewSave => 'Save review';
+
+  @override
+  String get weeklyReviewSaved => 'Review saved';
+
+  @override
+  String get weeklyReviewPast => 'Past reviews';
+
+  @override
+  String get weeklyReviewMalformed => 'That reply isn’t in the expected format.';
+
+  @override
+  String get weeklyReviewTruncated => 'The reply was cut off.';
+
+  @override
+  String get weeklyReviewFixHint => 'Copy the fix, send it to the AI and paste its new reply here.';
+
+  @override
+  String get weeklyReviewCopyFix => 'Copy fix';
+
+  @override
+  String get weeklyReviewReplace => 'Replace this week’s review?';
+
+  @override
+  String weeklyReviewReplaceBody(String range) {
+    return 'The review saved for $range is replaced by this one.';
+  }
+
+  @override
+  String get weeklyReviewReplaceAction => 'Replace';
+
+  @override
+  String get weeklyReviewWaiting => 'Waiting on Home';
+
+  @override
+  String get weeklyReviewApplied => 'Applied';
+
+  @override
+  String get weeklyReviewSetAside => 'Not now';
+
+  @override
+  String get weeklyReviewPrompt => 'Get an AI review of your week';
+
+  @override
+  String get weeklyReviewDue => 'Your week is ready to review';
+
+  @override
+  String get weeklyReviewDueHint => 'Copy a prompt for your AI and paste its reply back.';
+
+  @override
+  String get weeklyReviewOpen => 'Review';
+
+  @override
   String get coachAuto => 'Auto (coach)';
 
   @override

@@ -33,4 +33,5 @@ export 'ui/recovery_sheets.dart' show CoachHomeHint, coachShowInjurySheet, coach
 export 'ui/sport_log.dart' show CoachDaySports, CoachLogSportOption, coachDayOffSportItems, coachShowSportLogSheet;
 export 'ui/soreness_sheet.dart' show CoachSorenessRow, coachAreaLabel, coachShowSorenessSheet;
 export 'ui/plan_ui.dart' show CoachPlanWhy, CoachQuickMinutes, coachBlockKindLabel;
+export 'ui/weekly_review_sheet.dart' show coachReviewRangeLabel, coachShowWeeklyReviewSheet;
 export 'ui/week_ahead.dart' show CoachWeekAhead, CoachWeekAheadRow, coachWeekAheadRows;
