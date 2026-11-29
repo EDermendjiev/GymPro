@@ -19,8 +19,9 @@ const _expectedFixed = <String, int>{
   // main list (getter, its third entry), its small list, its Nutrition entry, a sideways slide only between tabs
   'lib/app/app_shell.dart': 10,
   'lib/screens/about_screen.dart': 3, // credit line and fork link
-  'lib/state/fit_core.dart': 2, // block of no-op coach methods, the bar shows on the Nutrition tab
-  'lib/state/fit_state.dart': 8, // import, part, mixin, loadFromStore, toJson, applyBackup, resetAllData, coachTick at load
+  'lib/state/fit_core.dart': 2, // block of no-op coach methods, the bar shows on the Nutrition tab and not on the pushed library
+  // import, part, mixin, loadFromStore, toJson, applyBackup, resetAllData, coachTick at load, back from the pushed library
+  'lib/state/fit_state.dart': 9,
   'packages/sync/lib/sync.dart': 1, // coach merges atomically
   'lib/screens/settings_screen.dart': 5, // import, Coach category, its title, its group, its section
   'pubspec.yaml': 1, // coach package dependencies
@@ -36,7 +37,9 @@ const _expectedFixed = <String, int>{
   'lib/services/home_widget_bridge.dart': 1, // a sport day is a done day on the widget's week
   'lib/screens/start_sheet.dart': 2, // import of the barrel, "Log a sport session"
   'lib/widgets/day_off_sheet.dart': 2, // import of the barrel, the sport session line
-  'lib/screens/progress_screen.dart': 4, // import of the barrel, "Rest day" without a sport session (two), the day's sport sessions
+  // import of the barrel, "Rest day" without a sport session (two), the day's sport sessions, the library button (two)
+  'lib/screens/progress_screen.dart': 6,
+  'lib/screens/exercises_screen.dart': 3, // import of the barrel, the back arrow when pushed, the title makes room for it
   'lib/screens/train_screen.dart': 2, // import of the barrel, quick-workout length chips
   'lib/screens/session_screen.dart': 4, // import of the barrel, the coach's requests taken in build, target line, soreness row
   'lib/state/nutrition_state.dart': 2, // suggestedGoals asks first, switched off while open → Home

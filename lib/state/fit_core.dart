@@ -341,7 +341,7 @@ abstract class FitCore extends ChangeNotifier {
 
   int get routeDepth => _routeStack.length;
 
-  bool get showNav => const ['home', 'progress', 'exercises', 'settings'].contains(route) || (route == 'nutrition' && routeDepth == 0); // coach-seam
+  bool get showNav => const ['home', 'progress', 'exercises', 'settings', 'nutrition'].contains(route) && (routeDepth == 0 || !const ['exercises', 'nutrition'].contains(route)); // coach-seam
 
   void setUnits(String u) {
     units = u;

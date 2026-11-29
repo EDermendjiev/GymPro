@@ -8,6 +8,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../app/desktop.dart';
 import '../catalog/exercise_catalog.dart';
+import '../coach/coach.dart'; // coach-seam
 import '../l10n/l10n.dart';
 import '../models/exercise.dart';
 import '../services/media_store.dart';
@@ -197,8 +198,9 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
                   ),
                 ),
               ),
+              if (fit.routeDepth > 0) Positioned(left: 20, top: pad + 12, child: const CoachLibraryBack()), // coach-seam
               Positioned(
-                left: 20,
+                left: 20 + (fit.routeDepth > 0 ? coachLibraryBackRoom : 0), // coach-seam
                 right: 20 + _btn + 12 + (_btn + 8) * 2 * p,
                 top: pad + 12 + 6 * p,
                 child: IgnorePointer(

@@ -1546,6 +1546,7 @@ class FitState extends FitCore
         backFromAwards();
       case 'ai-plan':
         backFromAiPlan();
+      case 'exercises' when routeDepth > 0: popRoute(); // coach-seam
       case 'progress':
       case 'exercises':
       case 'settings':

@@ -23,7 +23,7 @@ export 'ui/session_prompts.dart' show CoachAskEffort, coachSessionPrompts;
 export 'ui/why_sheet.dart' show CoachTargetLine;
 export 'ui/nutrition_goals_card.dart' show CoachGoalsCard;
 export 'ui/coach_settings.dart' show CoachSettings, CoachSettingsRow, coachSettingsIcon, coachSettingsSearchRows;
-export 'ui/nav_tab.dart' show CoachTab, coachSlotTab;
+export 'ui/nav_tab.dart' show CoachLibraryBack, CoachLibraryButton, CoachTab, coachLibraryBackRoom, coachSlotTab;
 export 'ui/onboarding_pages.dart' show CoachGoalChoices, CoachLengthChips, CoachLevelChoices, CoachPageFrame, coachOnboardingPageCount, coachOnboardingPages;
 export 'ui/proposal_card.dart' show CoachHomeSlot, CoachProposalCard;
 export 'ui/recovery_sheets.dart' show CoachHomeHint, coachShowInjurySheet, coachShowSportsSheet;
