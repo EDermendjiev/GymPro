@@ -19,7 +19,7 @@ import io.flutter.plugin.common.MethodChannel
 
 object NfcBridge {
     const val CHANNEL = "gymmane/nfc"
-    private const val SCHEME = "gymmane"
+    private const val SCHEME = "gympro" // coach-seam: the fork's own scheme for new tags
     private const val HOST = "today"
     private const val ALIAS = "com.gymmane.app.NfcToday"
     private var channel: MethodChannel? = null
@@ -69,7 +69,7 @@ object NfcBridge {
     fun isToday(intent: Intent?): Boolean {
         if (intent?.action != NfcAdapter.ACTION_NDEF_DISCOVERED) return false
         val uri = intent.data ?: return false
-        if (uri.scheme != SCHEME || uri.host != HOST) return false
+        if (uri.scheme !in setOf(SCHEME, "gymmane") || uri.host != HOST) return false // coach-seam: old tags still open
         intent.action = Intent.ACTION_MAIN
         intent.data = null
         return true

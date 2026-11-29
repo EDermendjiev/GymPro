@@ -12,7 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// Expected number of markers per file, for every file outside the coach's own folders.
 const _expectedFixed = <String, int>{
   'android/app/build.gradle.kts': 1, // app identity
-  'android/app/src/main/AndroidManifest.xml': 1, // app identity
+  'android/app/src/main/AndroidManifest.xml': 2, // app identity, NFC tags with the fork's scheme
+  'android/app/src/main/kotlin/com/gymmane/app/NfcBridge.kt': 2, // new tags use the fork's scheme, old tags still open
   'lib/app/gymmane_app.dart': 2, // app identity, import of the barrel for the name constant
   'lib/app/app_shell.dart': 2, // import of the barrel, the sidebar shows the app name
   'lib/screens/about_screen.dart': 3, // credit line and fork link

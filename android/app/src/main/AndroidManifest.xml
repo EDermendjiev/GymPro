@@ -299,6 +299,7 @@
                 <action android:name="android.nfc.action.NDEF_DISCOVERED"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:scheme="gymmane" android:host="today"/>
+                <data android:scheme="gympro" android:host="today"/> <!-- coach-seam: tags written by the fork -->
             </intent-filter>
         </activity-alias>
         <activity-alias
