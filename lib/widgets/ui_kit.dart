@@ -559,7 +559,7 @@ class ScreenHeader extends StatelessWidget {
   });
 
   final String title;
-  final VoidCallback onBack;
+  final VoidCallback? onBack; // coach-seam
   final Widget? badge;
   final String? subtitle;
   final double titleSize;
@@ -571,8 +571,7 @@ class ScreenHeader extends StatelessWidget {
     final gc = context.gc;
     return Row(
       children: [
-        RoundBtn(icon: Ic.chevronLeft, onTap: onBack),
-        const SizedBox(width: 12),
+        if (onBack != null) ...[RoundBtn(icon: Ic.chevronLeft, onTap: onBack!), const SizedBox(width: 12)], // coach-seam
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

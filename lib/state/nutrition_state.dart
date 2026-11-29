@@ -1828,6 +1828,7 @@ mixin NutritionState on FitCore, ToolsState, StatsState {
 
   void setNutritionBeta(bool on) {
     nutritionBeta = on;
+    if (!on && route == 'nutrition') goHome(); // coach-seam
     syncSupplementReminder();
     _syncFast();
     _persist();

@@ -176,8 +176,9 @@ move the code into `lib/coach/` or add a row to this table in the same change.
 | `lib/state/settings_state.dart` | `deloadWeek` asks the seam first | done |
 | `lib/state/stats_state.dart` | `muscleSetsThisWeek` asks `coachMuscleSetsThisWeek` first; `muscleHeatThisWeek` asks `coachWeeklySetTarget` per muscle before the app's own per-muscle goal (`_heat`); `daysDoneThisWeek` also counts a day with a logged sport session (`coachSportDay`) | done |
 | `lib/services/home_widget_bridge.dart` | the widget's week marks a day with a logged sport session done (`coachSportDay`) | done |
-| `lib/state/nutrition_state.dart` | `suggestedGoals` asks the seam first | done |
-| `lib/screens/nutrition_screen.dart`, `lib/screens/nutrition/settings.dart` | import of the barrel (for its part `nutrition/settings.dart`); the coach's goals card (`CoachGoalsCard`) under the goals sheet's title; the phone list leaves room for the bar while Nutrition is a tab | done |
+| `lib/state/nutrition_state.dart` | `suggestedGoals` asks the seam first; `setNutritionBeta(false)` while Nutrition is open goes Home | done |
+| `lib/screens/nutrition_screen.dart`, `lib/screens/nutrition/settings.dart` | import of the barrel (for its part `nutrition/settings.dart`); the coach's goals card (`CoachGoalsCard`) under the goals sheet's title; the phone list leaves room for the bar while Nutrition is a tab; the header has no back arrow on the tab (route stack empty) | done |
+| `lib/widgets/ui_kit.dart` | `ScreenHeader.onBack` is nullable; null draws no back arrow (every upstream caller passes one) | done |
 | `lib/screens/settings_screen.dart` | "Coach" category: import of the barrel, the category, its title, its place in the Home group, its section | done |
 | `lib/screens/about_screen.dart`, `README.md` | credit line, fork links | done |
 | `lib/app/gymmane_app.dart`, `android/app/build.gradle.kts`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/xml/shortcuts.xml`, `ios/Runner/Info.plist`; unmarked: `ios/Runner.xcodeproj/project.pbxproj`, `fastlane/metadata/android/*/title.txt`, `web/index.html`, `web/manifest.json` | app identity (name and application id); `gymmane_app.dart` takes the name from `coachAppName` (import of the barrel) | done |

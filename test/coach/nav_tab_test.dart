@@ -10,7 +10,8 @@ import 'package:gymmane/screens/exercises_screen.dart';
 import 'package:gymmane/screens/nutrition_screen.dart';
 import 'package:gymmane/services/local_store.dart';
 import 'package:gymmane/state/fit_state.dart';
-import 'package:gymmane/widgets/ui_kit.dart' show sentenceCase, titleCase;
+import 'package:gymmane/widgets/svg_icon.dart';
+import 'package:gymmane/widgets/ui_kit.dart' show RoundBtn, ScreenHeader, sentenceCase, titleCase;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A bar item: the bottom bar gives each tab a button with its label as the semantic label.
@@ -43,6 +44,12 @@ Future<void> _unpump(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 10));
 }
+
+/// The back arrow of a screen header.
+final Finder _backArrow = find.descendant(
+  of: find.byType(ScreenHeader),
+  matching: find.byWidgetPredicate((w) => w is RoundBtn && identical(w.icon, Ic.chevronLeft)),
+);
 
 /// The sidebar's entry named [label].
 Finder _side(String label) => find.descendant(
@@ -145,6 +152,46 @@ void main() {
       expect(tester.getTopLeft(exercises).dy, lessThan(tester.getTopLeft(_side(titleCase(t.routines))).dy));
       expect(_side(sentenceCase(t.nutrition)), findsNothing);
       await _unpump(tester);
+    });
+  });
+
+  group('Nutrition header and switch', () {
+    setUp(() => setAppLanguage('en'));
+
+    testWidgets('opened as the tab: no back arrow; back goes Home', (tester) async {
+      fit.setNutritionBeta(true);
+      await _pumpApp(tester);
+      fit.coachGoNutritionTab();
+      await _settle(tester);
+      expect(find.byType(NutritionScreen), findsOneWidget);
+      expect(_backArrow, findsNothing);
+      expect(fit.handleBack(), isTrue);
+      expect(fit.route, 'home');
+      await _unpump(tester);
+    });
+
+    testWidgets('opened from Home: the back arrow is there and returns Home', (tester) async {
+      fit.setNutritionBeta(true);
+      await _pumpApp(tester);
+      fit.goHome();
+      fit.goNutrition();
+      await _settle(tester);
+      expect(_backArrow, findsOneWidget);
+      await tester.tap(_backArrow);
+      await _settle(tester);
+      expect(fit.route, 'home');
+      await _unpump(tester);
+    });
+
+    test('switched off while open → Home', () {
+      fit.setNutritionBeta(true);
+      fit.coachGoNutritionTab();
+      fit.setNutritionBeta(false);
+      expect(fit.route, 'home');
+      fit.setNutritionBeta(true);
+      fit.goProgress();
+      fit.setNutritionBeta(false);
+      expect(fit.route, 'progress');
     });
   });
 }

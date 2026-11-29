@@ -39,10 +39,12 @@ const _expectedFixed = <String, int>{
   'lib/screens/progress_screen.dart': 4, // import of the barrel, "Rest day" without a sport session (two), the day's sport sessions
   'lib/screens/train_screen.dart': 2, // import of the barrel, quick-workout length chips
   'lib/screens/session_screen.dart': 4, // import of the barrel, the coach's requests taken in build, target line, soreness row
-  'lib/state/nutrition_state.dart': 1, // suggestedGoals asks first
+  'lib/state/nutrition_state.dart': 2, // suggestedGoals asks first, switched off while open → Home
   'lib/state/settings_state.dart': 1, // deloadWeek asks first
   'lib/state/stats_state.dart': 3, // this week's sets and each muscle's weekly target ask first, a sport day counts toward the weekly goal
-  'lib/screens/nutrition_screen.dart': 2, // import of the barrel, for its part nutrition/settings.dart; room for the bar on the tab
+  // import of the barrel, for its part nutrition/settings.dart; room for the bar on the tab; no back arrow on the tab
+  'lib/screens/nutrition_screen.dart': 3,
+  'lib/widgets/ui_kit.dart': 2, // ScreenHeader without a back arrow when onBack is null (field, button)
   'lib/screens/nutrition/settings.dart': 1, // the coach's card in the goals sheet
 };
 

@@ -205,7 +205,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
     final header = ScreenHeader(
       title: t.nutrition,
       subtitle: _dayLabel,
-      onBack: fit.backFromNutrition,
+      onBack: fit.routeDepth == 0 ? null : fit.backFromNutrition, // coach-seam
       badge: BetaTag(t.sectionBeta),
       actions: [
         RoundAction(
