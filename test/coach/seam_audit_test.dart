@@ -10,7 +10,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Expected number of markers per file, for every file outside the coach's own folders.
-const _expected = <String, int>{
+const _expectedFixed = <String, int>{
   'android/app/build.gradle.kts': 1, // app identity
   'android/app/src/main/AndroidManifest.xml': 1, // app identity
   'lib/app/gymmane_app.dart': 2, // app identity, import of the barrel for the name constant
@@ -97,18 +97,38 @@ int _count(String path) {
   return _marker.allMatches(text).length;
 }
 
+/// iOS permission texts (`ios/Runner/*.lproj/InfoPlist.strings`): every line that names the app was changed to
+/// the fork's name and carries a marker, so each file is expected to have one marker per such line.
+final _plistStrings = RegExp(r'^ios/Runner/[^/]+\.lproj/InfoPlist\.strings$');
+
+Map<String, int> _plistExpected(List<String> files) => {
+      for (final p in files)
+        if (_plistStrings.hasMatch(p))
+          p: File(p).readAsLinesSync().where((l) => l.contains('GymPro')).length,
+    };
+
 void main() {
+  test('the iOS permission texts name the fork, not upstream', () {
+    final files = [for (final p in _repoFiles()) if (_plistStrings.hasMatch(p)) p];
+    expect(files, isNotEmpty);
+    for (final p in files) {
+      expect(File(p).readAsStringSync(), isNot(contains('GymMane')), reason: p);
+    }
+  });
+
   test('every coach-seam marker outside the coach folders is on the list, and every listed one is there', () {
+    final files = _repoFiles();
+    final expected = {..._expectedFixed, ..._plistExpected(files)};
     final found = <String, int>{};
-    for (final path in _repoFiles()) {
+    for (final path in files) {
       if (_own(path) || _exempt.contains(path) || _generated.hasMatch(path)) continue;
       final n = _count(path);
       if (n > 0) found[path] = n;
     }
     final problems = <String>[
       for (final e in found.entries)
-        if (!_expected.containsKey(e.key)) '${e.key}: ${e.value} marker(s), but the file is not on the seam list',
-      for (final e in _expected.entries)
+        if (!expected.containsKey(e.key)) '${e.key}: ${e.value} marker(s), but the file is not on the seam list',
+      for (final e in expected.entries)
         if ((found[e.key] ?? 0) != e.value) '${e.key}: expected ${e.value} marker(s), found ${found[e.key] ?? 0}',
     ];
     expect(problems, isEmpty, reason: problems.join('\n'));

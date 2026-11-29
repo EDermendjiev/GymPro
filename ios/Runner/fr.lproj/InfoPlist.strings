@@ -1,3 +1,3 @@
-"NSCameraUsageDescription" = "GymMane utilise l’appareil photo pour tes photos de progression.";
-"NSPhotoLibraryUsageDescription" = "GymMane ouvre ta photothèque pour choisir des photos de progression, des médias d’exercice et des fonds.";
-"NSPhotoLibraryAddUsageDescription" = "GymMane enregistre dans ta photothèque les cartes que tu partages.";
+"NSCameraUsageDescription" = "GymPro utilise l’appareil photo pour tes photos de progression."; /* coach-seam */
+"NSPhotoLibraryUsageDescription" = "GymPro ouvre ta photothèque pour choisir des photos de progression, des médias d’exercice et des fonds."; /* coach-seam */
+"NSPhotoLibraryAddUsageDescription" = "GymPro enregistre dans ta photothèque les cartes que tu partages."; /* coach-seam */

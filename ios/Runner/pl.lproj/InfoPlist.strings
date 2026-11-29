@@ -1,3 +1,3 @@
-"NSCameraUsageDescription" = "GymMane używa aparatu do zdjęć postępów.";
-"NSPhotoLibraryUsageDescription" = "GymMane otwiera bibliotekę zdjęć, aby wybrać zdjęcia postępów, multimedia ćwiczeń i tła.";
-"NSPhotoLibraryAddUsageDescription" = "GymMane zapisuje udostępniane karty w bibliotece zdjęć.";
+"NSCameraUsageDescription" = "GymPro używa aparatu do zdjęć postępów."; /* coach-seam */
+"NSPhotoLibraryUsageDescription" = "GymPro otwiera bibliotekę zdjęć, aby wybrać zdjęcia postępów, multimedia ćwiczeń i tła."; /* coach-seam */
+"NSPhotoLibraryAddUsageDescription" = "GymPro zapisuje udostępniane karty w bibliotece zdjęć."; /* coach-seam */

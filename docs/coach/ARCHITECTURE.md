@@ -182,6 +182,7 @@ move the code into `lib/coach/` or add a row to this table in the same change.
 | `lib/screens/about_screen.dart`, `README.md` | credit line, fork links | done |
 | `lib/app/gymmane_app.dart`, `android/app/build.gradle.kts`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/xml/shortcuts.xml`, `ios/Runner/Info.plist`; unmarked: `ios/Runner.xcodeproj/project.pbxproj`, `fastlane/metadata/android/*/title.txt`, `web/index.html`, `web/manifest.json` | app identity (name and application id); `gymmane_app.dart` takes the name from `coachAppName` (import of the barrel) | done |
 | `lib/app/app_shell.dart` | import of the barrel; the wide-screen sidebar shows `coachAppName` | done |
+| `ios/Runner/*.lproj/InfoPlist.strings` | app identity: each permission text that names the app says GymPro (one marker per such line; the audit counts them per file) | done |
 | `lib/l10n/app_en.arb`, `test/pending_translation_keys.txt` | new strings, added as each module needs them | in use (the credit, Settings › Coach, the modules) |
 | `.github/workflows/coach-ci.yml` | new file, not a seam: analyzer, app tests and package tests on the `coach` branch | done |
 

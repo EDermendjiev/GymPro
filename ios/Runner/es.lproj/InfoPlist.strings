@@ -1,6 +1,6 @@
-"NSCameraUsageDescription" = "GymMane usa la cámara para hacer tus fotos de progreso.";
-"NSPhotoLibraryUsageDescription" = "GymMane abre tu galería para elegir fotos de progreso, vídeos de ejercicios y fondos.";
-"NSPhotoLibraryAddUsageDescription" = "GymMane guarda en tu galería las tarjetas que compartes.";
-"NSHealthShareUsageDescription" = "GymMane lee tus pasos, sueño y datos del corazón de Salud para mostrarlos junto a tu entrenamiento.";
-"NSHealthUpdateUsageDescription" = "GymMane guarda tus entrenos terminados en Salud.";
+"NSCameraUsageDescription" = "GymPro usa la cámara para hacer tus fotos de progreso."; /* coach-seam */
+"NSPhotoLibraryUsageDescription" = "GymPro abre tu galería para elegir fotos de progreso, vídeos de ejercicios y fondos."; /* coach-seam */
+"NSPhotoLibraryAddUsageDescription" = "GymPro guarda en tu galería las tarjetas que compartes."; /* coach-seam */
+"NSHealthShareUsageDescription" = "GymPro lee tus pasos, sueño y datos del corazón de Salud para mostrarlos junto a tu entrenamiento."; /* coach-seam */
+"NSHealthUpdateUsageDescription" = "GymPro guarda tus entrenos terminados en Salud."; /* coach-seam */
 "Start workout" = "Empezar entreno";

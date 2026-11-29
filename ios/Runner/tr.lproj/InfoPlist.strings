@@ -1,3 +1,3 @@
-"NSCameraUsageDescription" = "GymMane ilerleme fotoğrafların için kamerayı kullanır.";
-"NSPhotoLibraryUsageDescription" = "GymMane ilerleme fotoğrafları, egzersiz medyası ve arka planlar seçmek için fotoğraf arşivini açar.";
-"NSPhotoLibraryAddUsageDescription" = "GymMane paylaştığın kartları fotoğraf arşivine kaydeder.";
+"NSCameraUsageDescription" = "GymPro ilerleme fotoğrafların için kamerayı kullanır."; /* coach-seam */
+"NSPhotoLibraryUsageDescription" = "GymPro ilerleme fotoğrafları, egzersiz medyası ve arka planlar seçmek için fotoğraf arşivini açar."; /* coach-seam */
+"NSPhotoLibraryAddUsageDescription" = "GymPro paylaştığın kartları fotoğraf arşivine kaydeder."; /* coach-seam */
