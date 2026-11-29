@@ -29,6 +29,17 @@ mixin CoachState
     notifyListeners();
   }
 
+  // ---------- Navigation (v1.4.0) ----------
+
+  /// Nutrition opened as a tab: the route stack is emptied like the other tabs', so the bar shows and the header
+  /// has no back arrow.
+  void coachGoNutritionTab() {
+    goNutrition();
+    if (route != 'nutrition') return;
+    resetRoute('nutrition');
+    notifyListeners();
+  }
+
   // ---------- Progression (Phase 3) ----------
 
   /// The progression kinds the progression sheet offers for an exercise whose kind is [current]: Auto only while
