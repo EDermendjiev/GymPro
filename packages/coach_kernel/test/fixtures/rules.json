@@ -103,6 +103,7 @@
      "N-PRO-02",
      "N-FAT-01",
      "N-CHO-01",
+     "N-CHO-02",
      "N-MAC-01",
      "N-WGT-01",
      "N-WGT-02",
@@ -1479,6 +1480,20 @@
      "summary": "Eat at least 2 g/kg of carbohydrate when gaining or maintaining and at least 1 g/kg in a deficit."
     },
     "why": "Eat at least 2 g/kg of carbohydrate when gaining or maintaining and at least 1 g/kg in a deficit."
+   }
+  },
+  {
+   "name": "N-CHO-02",
+   "input": {
+    "id": "N-CHO-02"
+   },
+   "output": {
+    "rule": {
+     "id": "N-CHO-02",
+     "basis": "heuristic",
+     "summary": "On training days eat more carbohydrate and on rest days less; protein, fat and the week's calories stay the same."
+    },
+    "why": "On training days eat more carbohydrate and on rest days less; protein, fat and the week's calories stay the same."
    }
   },
   {

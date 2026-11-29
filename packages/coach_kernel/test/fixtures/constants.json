@@ -553,6 +553,7 @@
      "surplusOrMaint": 2,
      "deficit": 1
     },
+    "dayTypeCarbShare": 0.2,
     "kcalBand": 100,
     "adjust": {
      "initialMultiplierStep": 0.2,

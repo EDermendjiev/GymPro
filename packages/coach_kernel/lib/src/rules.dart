@@ -527,6 +527,11 @@ const List<RuleDef> RULE_LIST = [
     'Eat at least 2 g/kg of carbohydrate when gaining or maintaining and at least 1 g/kg in a deficit.',
   ),
   RuleDef(
+    'N-CHO-02',
+    RuleBasis.heuristic,
+    "On training days eat more carbohydrate and on rest days less; protein, fat and the week's calories stay the same.",
+  ),
+  RuleDef(
     'N-MAC-01',
     RuleBasis.evidence,
     'Set protein first, then fat, then fill the rest of your calories with carbohydrate.',

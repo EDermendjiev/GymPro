@@ -236,6 +236,7 @@ const NUTRITION = (
   fatMin: (lightKg: 60.0, heavyKg: 90.0, low: 40.0, high: 60.0), // N-FAT-01
   fatShareOfMaintenance: 0.25, // N-FAT-01
   carbMin: (surplusOrMaint: 2.0, deficit: 1.0), // N-CHO-01
+  dayTypeCarbShare: 0.20, // N-CHO-02: share of the daily carbs moved onto each training day
   kcalBand: 100,
   // N-ADJ
   adjust: (

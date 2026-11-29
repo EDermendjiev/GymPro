@@ -176,6 +176,7 @@ final _constants = <String, Object? Function()>{
     },
     'fatShareOfMaintenance': NUTRITION.fatShareOfMaintenance,
     'carbMin': {'surplusOrMaint': NUTRITION.carbMin.surplusOrMaint, 'deficit': NUTRITION.carbMin.deficit},
+    'dayTypeCarbShare': NUTRITION.dayTypeCarbShare,
     'kcalBand': NUTRITION.kcalBand,
     'adjust': {
       'initialMultiplierStep': NUTRITION.adjust.initialMultiplierStep,
