@@ -72,7 +72,7 @@ final class ReviewPerson {
     this.weightKg,
     this.weighIns = const [],
     this.trend4wKg,
-    this.weeklyTargetKg,
+    this.sessionsPerWeek,
     this.goal,
     this.status,
     this.block,
@@ -96,8 +96,8 @@ final class ReviewPerson {
   /// The bodyweight change over the last four weeks, in kg.
   final double? trend4wKg;
 
-  /// The bodyweight change the user aims for per week, in kg (negative to lose).
-  final double? weeklyTargetKg;
+  /// The workouts a week the user aims for.
+  final int? sessionsPerWeek;
 
   /// The coach goal and training status, as the coach names them.
   final String? goal, status;

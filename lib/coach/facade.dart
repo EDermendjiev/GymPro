@@ -773,6 +773,30 @@ abstract final class CoachFacade {
     return sum;
   }
 
+  /// The sets logged in the [days] days from [from] by tracked muscle name, counted with the kernel's fractional
+  /// rule (as the block's targets count them). Muscles with no sets are left out.
+  static Map<String, double> muscleSetsByName(CoachPlanInputs i, DateTime from, {int days = 7}) {
+    final counted = ck.loggedMuscleSets(coachLoggedSets(i), coachMuscleIndex(i), coachIsoDay(from), days);
+    return {
+      for (final m in ck.TRACKED_MUSCLES)
+        if ((counted[m] ?? 0) > 0) m.wire: counted[m]!,
+    };
+  }
+
+  /// The block's weekly set targets in the week of [day] by tracked muscle name; empty without a block.
+  static Map<String, double> weeklyTargetsByName(CoachData coach, DateTime day) {
+    final block = coach.block;
+    if (block == null) return const {};
+    return {
+      for (final e in coachWeekTargets(block, coachIsoDay(day)).entries)
+        if (e.value > 0) e.key.wire: e.value,
+    };
+  }
+
+  /// The coach's name for the main muscle of an exercise whose app muscle is [primary]; [primary] when it has none.
+  static String muscleName(String primary, String exerciseName) =>
+      coachMuscle(primary, exerciseName: exerciseName)?.wire ?? primary;
+
   /// This week's sets (Monday to [CoachPlanInputs.today]) by the app's muscle, counted with the kernel's
   /// fractional rule, as the block's targets count them.
   static Map<String, double> muscleSetsThisWeek(CoachPlanInputs i) {

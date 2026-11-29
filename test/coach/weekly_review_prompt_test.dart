@@ -44,6 +44,8 @@ void main() {
   test('the person, the plan, sport, both weeks and the lists', () {
     expect(prompt, contains('Weigh-ins this week: 2026-11-16 81.4 kg, 2026-11-18 81.2 kg'));
     expect(prompt, contains('Current block: hypertrophy, week 2 of 5'));
+    expect(prompt, contains('Weekly target: 3 workouts'));
+    expect(prompt, contains('Bodyweight change over the last 4 weeks: +0.6 kg'));
     expect(prompt, contains('Training day targets: 2900 kcal'));
     expect(prompt, contains('Rest day targets: 2600 kcal'));
     expect(prompt, contains('2026-11-17: Football, hard, 90 min'));

@@ -821,6 +821,16 @@ mixin CoachState
     return CoachFacade.muscleSetsThisWeek(_coachInputs());
   }
 
+  // Weekly review (v1.4.0).
+
+  /// The sets logged in the seven days from [from] by the coach's muscle names, for the weekly review.
+  Map<String, double> coachReviewMuscleSets(DateTime from) => CoachFacade.muscleSetsByName(_coachInputs(), from);
+
+  /// The block's weekly set targets by the coach's muscle names in the week of [day]; empty without a block or
+  /// while the plan module is off.
+  Map<String, double> coachReviewSetTargets(DateTime day) =>
+      coach.isOn(CoachModule.plan) ? CoachFacade.weeklyTargetsByName(coach, day) : const {};
+
   // Sports and injuries (Task 5.6).
 
   /// The sports the coach knows.

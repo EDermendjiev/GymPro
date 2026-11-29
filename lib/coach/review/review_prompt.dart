@@ -35,7 +35,7 @@ String buildWeeklyReviewPrompt(WeeklyReviewBrief b) {
     if (p.weightKg != null) '- Bodyweight: ${_n(p.weightKg!)} kg',
     '- Weigh-ins this week: ${p.weighIns.isEmpty ? 'none' : p.weighIns.map((w) => '${w.$1} ${_n(w.$2)} kg').join(', ')}',
     if (p.trend4wKg != null) '- Bodyweight change over the last 4 weeks: ${_signed(p.trend4wKg!)} kg',
-    if (p.weeklyTargetKg != null) '- Target bodyweight change: ${_signed(p.weeklyTargetKg!)} kg per week',
+    if (p.sessionsPerWeek != null) '- Weekly target: ${p.sessionsPerWeek} workouts',
     for (final e in p.answers.entries) '- ${e.key}: ${e.value}',
     '',
     'PLAN AND TARGETS',

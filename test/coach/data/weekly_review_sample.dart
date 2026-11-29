@@ -16,7 +16,7 @@ WeeklyReviewBrief sampleBrief() => const WeeklyReviewBrief(
         weightKg: 81.2,
         weighIns: [('2026-11-16', 81.4), ('2026-11-18', 81.2)],
         trend4wKg: 0.6,
-        weeklyTargetKg: 0.25,
+        sessionsPerWeek: 3,
         goal: 'lean gain',
         status: 'intermediate',
         block: ReviewBlock(kind: 'hypertrophy', week: 2, weeks: 5),
