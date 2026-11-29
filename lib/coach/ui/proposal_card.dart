@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The coach's place on the Home screen (Task 5.5): the proposals waiting for the user (Apply, Not now), the ones the
-// coach applied by itself in the last seven days (Undo), the weigh-in review's note, the one-time hint about sports
-// and injuries, and the soreness row. Draws nothing when there is nothing to show. Titles, reasons and notes come
-// from the coach packages, in English.
+// coach applied by itself in the last seven days (Undo), the weekly review's card on the week's last day, the
+// weigh-in review's note, the one-time hint about sports and injuries, and the soreness row. Draws nothing when there
+// is nothing to show. Titles, reasons and notes come from the coach packages, in English.
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -16,6 +16,7 @@ import '../model/coach_data.dart';
 import '../model/coach_recovery.dart';
 import 'recovery_sheets.dart';
 import 'soreness_sheet.dart';
+import 'weekly_review_card.dart';
 
 /// The coach's slot on the Home screen, under the day's card.
 class CoachHomeSlot extends StatelessWidget {
@@ -33,6 +34,7 @@ class CoachHomeSlot extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (fit.coachReviewDue) const Padding(padding: EdgeInsets.only(bottom: 10), child: CoachReviewDueCard()),
         for (final p in proposals) Padding(padding: const EdgeInsets.only(bottom: 10), child: CoachProposalCard(p)),
         if (note != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: _NoteCard(note)),
         if (hint) const CoachHomeHint(),

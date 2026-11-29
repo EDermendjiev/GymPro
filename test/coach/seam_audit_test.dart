@@ -41,8 +41,8 @@ const _expectedFixed = <String, int>{
   'lib/screens/start_sheet.dart': 2, // import of the barrel, "Log a sport session"
   'lib/widgets/day_off_sheet.dart': 2, // import of the barrel, the sport session line
   // import of the barrel, "Rest day" without a sport session (two), the day's sport sessions, the library button
-  // (wide header) and row (phone)
-  'lib/screens/progress_screen.dart': 6,
+  // (wide header) and row (phone), the weekly review card (wide and phone)
+  'lib/screens/progress_screen.dart': 8,
   'lib/screens/exercises_screen.dart': 3, // import of the barrel, the back arrow when pushed, the title makes room for it
   'lib/screens/train_screen.dart': 2, // import of the barrel, quick-workout length chips
   'lib/screens/session_screen.dart': 4, // import of the barrel, the coach's requests taken in build, target line, soreness row

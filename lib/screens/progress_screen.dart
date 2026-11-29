@@ -67,6 +67,7 @@ class ProgressScreen extends StatelessWidget {
     final cards = <Widget>[
       if (fit.sessions.isEmpty) _setupCard(context, gc),
       _heroRow(context, gc, change, bw),
+      if (fit.coachReviewOn) const CoachWeeklyReviewCard(), // coach-seam
       _consistency(context, gc),
       _totals(gc),
       const _MuscleMapCard(),
@@ -117,6 +118,7 @@ class ProgressScreen extends StatelessWidget {
             ],
             _heroRow(context, gc, change, bw),
             const SizedBox(height: 12),
+            const CoachWeeklyReviewCard(spaced: true), // coach-seam
             _consistency(context, gc),
             const SizedBox(height: 12),
             _totals(gc),

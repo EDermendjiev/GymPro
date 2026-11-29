@@ -929,6 +929,9 @@ mixin CoachState
   bool coachHasReview({bool last7 = false}) =>
       coach.weeklyReviews.any((r) => r['weekStart'] == _coachDay(coachReviewWeek(last7: last7).from));
 
+  /// Whether the weekly review module is on.
+  bool get coachReviewOn => coach.isOn(CoachModule.review);
+
   /// The saved reviews, newest week first; none while the module is off.
   List<CoachWeeklyReview> get coachReviews => coach.isOn(CoachModule.review)
       ? [for (final r in coach.weeklyReviews.reversed) ?CoachWeeklyReview.read(r)]
@@ -1125,12 +1128,13 @@ mixin CoachState
   }
 
   /// Whether the coach's Home slot has anything to show: proposals, the weigh-in note, the sports and injuries
-  /// hint, or (while the recovery module is on) the soreness row.
+  /// hint, the weekly review's card, or (while the recovery module is on) the soreness row.
   bool get coachShowsHomeSlot =>
       coach.isOn(CoachModule.recovery) ||
       coachCardProposals.isNotEmpty ||
       coachShowsHomeHint ||
-      coachNutritionNote != null;
+      coachNutritionNote != null ||
+      coachReviewDue;
 
   /// The tier of [p] under the current "Ask me before any change" setting.
   CoachAutonomyTier coachTierOf(CoachProposal p) => coachTierFor(p.kind, askFirst: coachAskFirst);
