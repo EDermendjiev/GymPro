@@ -140,6 +140,17 @@ class _NoteCard extends StatelessWidget {
               key: const ValueKey('coach-nutrition-note'),
               style: AppTheme.f(12.5, weight: FontWeight.w500, color: gc.textSecondary, height: 1.4)),
         ),
+        const SizedBox(width: 8),
+        Pill(
+          key: const ValueKey('coach-nutrition-note-dismiss'),
+          label: t.coachHomeHintDismiss,
+          bg: gc.bgRaised2,
+          fg: gc.textSecondary,
+          onTap: () => fit.dismissCoachNutritionNote(),
+          hPad: 12,
+          vPad: 6,
+          fontSize: 12,
+        ),
       ]),
     );
   }

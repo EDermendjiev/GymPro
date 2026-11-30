@@ -710,8 +710,14 @@ mixin CoachState
         ..['initialAdjustDone'] = false;
       coach = coach.copyWith(nutrition: n);
     }
-    // Goals of the user's own win, so there is nothing to adjust.
-    if (!coachSetsGoals || coach.review['nutritionWeek'] == week) return;
+    // Goals of the user's own win, so there is nothing to adjust. The note of an earlier week goes too.
+    if (!coachSetsGoals) {
+      if (coach.review.containsKey('nutritionNote')) {
+        coach = coach.copyWith(review: {...coach.review}..remove('nutritionNote'));
+      }
+      return;
+    }
+    if (coach.review['nutritionWeek'] == week) return;
     final r = CoachFacade.nutritionReview(
       bodyweightKg: nutritionWeightKg,
       sex: profile.sex,
@@ -732,6 +738,14 @@ mixin CoachState
     if (!coach.isOn(CoachModule.nutrition)) return null;
     final v = coach.review['nutritionNote'];
     return v is String ? v : null;
+  }
+
+  /// Dismisses the weigh-in review's note from the Home card. A later week's review may write a new one.
+  void dismissCoachNutritionNote() {
+    if (!coach.review.containsKey('nutritionNote')) return;
+    coach = coach.copyWith(review: {...coach.review}..remove('nutritionNote'));
+    _persist();
+    notifyListeners();
   }
 
   /// Stores [proposals] (the coach packages' JSON) as pending, leaving out those already pending or recently

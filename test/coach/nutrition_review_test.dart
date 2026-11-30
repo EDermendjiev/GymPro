@@ -135,6 +135,23 @@ void main() {
     expect(_got(), hasLength(1));
   });
 
+  test('the weigh-in note can be dismissed, and it is cleared once the user\'s own goals are set', () {
+    final c = _case('G10');
+    _arrange(c['input'] as Map<String, dynamic>);
+    fit.coachTick();
+    expect(fit.coachNutritionNote, isNotNull);
+    fit.dismissCoachNutritionNote();
+    expect(fit.coachNutritionNote, isNull);
+    fit.coachTick();
+    expect(fit.coachNutritionNote, isNull);
+
+    // A note left from an earlier week goes when the user's own goals are in force.
+    fit.coach = fit.coach.copyWith(review: {...fit.coach.review, 'nutritionNote': 'old note'});
+    fit.nutritionGoalsSet = true;
+    fit.coachTick();
+    expect(fit.coachNutritionNote, isNull);
+  });
+
   test('a new phase starts the cadence over', () {
     final c = _case('G12');
     _arrange(c['input'] as Map<String, dynamic>);
